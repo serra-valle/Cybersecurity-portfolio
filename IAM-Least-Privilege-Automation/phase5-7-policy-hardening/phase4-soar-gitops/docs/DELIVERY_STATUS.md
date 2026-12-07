@@ -1,6 +1,6 @@
 # Aegis Phase 4 Delivery Status
 
-**Status date:** 7 December 2026
+**Status date:** 7 December 2026 (James review remediation)
 **Assigned target date:** Friday, 13 November 2026  
 **Overall state:** Source implementation, automated CI, and the immutable SOAR image supply chain are validated; live runtime acceptance remains outstanding.
 
@@ -123,3 +123,19 @@ Both tests recorded the Calico quarantine Tier and GlobalNetworkPolicy with expl
 The current source tree has also passed a pinned Python 3.12 container build, runtime identity/import checks, `pip check`, and a hash-locked collector dependency resolution check. These local validations do not replace the full CI workflow or live runtime acceptance.
 
 **Release decision: INCOMPLETE.** The SOAR Deployment has not been rolled out. `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED` remains `false`; deletion remains disabled. Outstanding acceptance includes SOAR-driven containment and readiness, EndpointSlice behavior through the response handler, dispatcher and Wazuh end-to-end delivery, live Gatekeeper exporter/Wazuh ingestion, Falco runtime reconciliation and driver verification, and final status/CI validation.
+
+
+## James review remediation update — 7 December 2026
+
+James accepted Phase 4 as implementation-complete with operational acceptance pending. The following clarifications and repository changes are recorded on branch `aegis-phase4-james-remediation-20261207`:
+
+- Quarantine enforcement is based on Calico GlobalNetworkPolicy explicit ingress and egress Deny, not an assumption that Kubernetes NetworkPolicy deny rules override additive allow policies. Existing direct-IP lab evidence includes a second Kubernetes allow policy selecting the quarantined Pod.
+- The SOAR ingress policy manifest `platform/kubernetes/soar-ingress-policy.yaml` is now included in the Kustomize resources. It denies ordinary Pod-originated ingress to the SOAR Pod. The documented host-originated loopback port-forward path is a Kubernetes NetworkPolicy exception that must be validated on the actual target cluster; this manifest alone is not proof that only the intended host process can reach the service.
+- `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false` blocks all response actions, including quarantine, and keeps the readiness endpoint NotReady. The flag must remain false until the controlled enforcement and endpoint acceptance sequence in `PHASE4_SUBMISSION_REPORT.md` is completed and approved.
+- Pod deletion remains disabled. The Role has no Pod-delete verb. Rule 100502 may represent legitimate terminal-shell or kubectl exec activity; preserve Pod state, logs, events and relevant audit/network evidence before any separately approved deletion.
+- The Wazuh Manager is not available for live integration. Wazuh Active Response, dispatcher execution on the Manager, manager-side rule evaluation, Gatekeeper/Falco telemetry ingestion and end-to-end response remain unverified. Independent tests, policy validation and CI work proceed without that environment.
+- The Phase 4 security workflow now includes the James remediation branch in its push and pull-request branch filters. Its existing pinned actions, hash-locked Python dependencies, Gatekeeper checksum and Kubeconform schema validation remain in place.
+
+The branch-specific CI result must be recorded only after GitHub Actions completes. The previous successful run `47799598624` applies to commit `9d0adef9122f24715472f72fa18c384efc1d350a`, not to this remediation branch.
+
+**Release state remains INCOMPLETE / operational acceptance pending.** Do not enable the network attestation, Pod deletion or Wazuh-dependent response until their live acceptance evidence is available.
