@@ -28,6 +28,11 @@ This matrix defines the expected evidence. A source file, unit test, CI workflow
 | IMG-03 | Vulnerability, misconfiguration and secret scanning | Trivy scans all severities on both architectures and produces zero findings | Fixable HIGH/CRITICAL findings fail the workflow; other findings require review before promotion | Zero vulnerability, misconfiguration and secret findings on AMD64 and ARM64 in CI run 44134158272; reports retained as artifact 14351327524 |
 | IMG-04 | Consolidated-head image rebuild and smoke-test resilience | Current head builds for AMD64 and ARM64, passes hardened runtime smoke tests, full Trivy scans and signed provenance | Startup timeout or any scan/attestation failure blocks image approval | Passed in CI run 44138533504; zero vulnerability, misconfiguration and secret findings on both architectures; reports artifact 14353566620; attestation 68739365; additional digest not promoted into Deployment manifest |
 | EBPF-01 | Falco driver mode | Live Falco reports the intended eBPF driver and runtime events are captured | A different or unverified driver must not be described as eBPF | Not verified in Phase 4 |
+| SOAR-NP-01 | SOAR namespace ingress boundary | Ordinary Pod-originated ingress to the SOAR Pod is denied; the documented loopback port-forward path is validated on the target cluster | Any unintended Pod source reaches the SOAR Service | Manifest added at `platform/kubernetes/soar-ingress-policy.yaml`; target-cluster source-path validation pending |
+| SOAR-READY-01 | Network enforcement attestation | Attestation is true only after Calico deny precedence, EndpointSlice behaviour and controlled response prerequisites are verified and approved | With attestation false, readiness remains NotReady and every response action, including quarantine, is blocked | Configured false; live enablement intentionally pending |
+| SOAR-EVICT-01 | Evidence-safe eviction | No Pod deletion permission exists while deletion is disabled; evidence preservation is completed before any separately approved deletion | Rule 100502 or zero-grace deletion must not destroy evidence from legitimate shell activity | Pod-delete verb absent; automatic deletion disabled |
+| WZ-INT-01 | Wazuh-dependent integration | Live Manager receives and processes test alerts and Active Response reaches SOAR | No live Manager evidence means integration is not accepted | Pending: live Wazuh Manager environment unavailable |
+| FALCO-WZ-01 | Falco-to-Wazuh telemetry | Live Falco event is collected by Wazuh and correlated as expected | Rule/config validation alone is not treated as live telemetry | Pending: Wazuh ingestion and live Falco runtime/driver verification |
 
 The positive Pod fixture uses a syntactically valid placeholder digest and is only submitted with Kubernetes server-side dry-run. It is not a pullable image and must not be deployed.
 
@@ -59,3 +64,14 @@ The release remains incomplete. Keep `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED
 The Phase 4 Kubernetes manifests were applied to the kind validation cluster. The SOAR Service, Deployment, ServiceAccount, RBAC, ConfigMap and HMAC Secret were created. The SOAR Pod did not reach a running state. Containerd reported an incomplete image record for the pinned GHCR image, and Kubernetes reported CreateContainerError. Further retries were stopped and the Deployment was scaled to zero. No SOAR response action or end-to-end containment was executed.
 
 This deployment attempt does not change the AR-06 result: the controlled Calico ingress and egress isolation tests passed independently. SOAR-driven quarantine, EndpointSlice removal and Wazuh-to-SOAR delivery remain unaccepted.
+
+
+## James review clarification — 7 December 2026
+
+The `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED` setting is a global response gate. When false, the readiness endpoint remains NotReady and all response actions, including quarantine, are blocked. It is not limited to destructive deletion. Keep it false until the controlled rollout sequence in `PHASE4_SUBMISSION_REPORT.md` is completed and approved.
+
+The Calico isolation result is based on explicit deny precedence in the Calico GlobalNetworkPolicy tier. Kubernetes NetworkPolicy rules are additive; a Kubernetes deny-all policy alone is not accepted as proof that an overlapping allow policy cannot pass traffic.
+
+The SOAR ingress policy manifest denies ordinary Pod-originated ingress. The Wazuh path uses a host-originated loopback-bound port-forward; Kubernetes NetworkPolicy has host-originated traffic exceptions and cannot by itself identify the local process. Validate the source path on the target cluster and keep the tunnel and port-forward bound to loopback. Do not expose the SOAR Service through NodePort, LoadBalancer or public Ingress.
+
+Wazuh-dependent acceptance remains pending because a live Wazuh Manager is unavailable. This does not block independent source tests, Calico policy validation, Falco rule validation or CI work. The 300-second timestamp window is limited freshness/replay-window protection, not nonce-based or one-time replay prevention.
