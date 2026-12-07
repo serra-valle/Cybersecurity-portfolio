@@ -1,176 +1,140 @@
-# Aegis Guardrail Phase 4 Delivery Report
+# Aegis Guardrail Phase 4 Delivery and Remediation Report
 
-**Prepared:** 7 December 2026
+**Updated:** 7 December 2026  
 **Prepared by:** Security Engineering  
 **Repository:** `serra-valle/Cybersecurity-portfolio`  
-**Branch:** `aegis-phase4-remediation-20261202`
-**Pull request:** [#2, Aegis Phase 4](https://github.com/serra-valle/Cybersecurity-portfolio/pull/2)
+**Remediation branch:** `aegis-phase4-james-remediation-20261207`  
+**Acceptance state:** Implementation-complete; operational acceptance pending
 
 ## 1. Executive summary
 
-I prepared the Phase 4 implementation package for automated Kubernetes response, Gatekeeper audit telemetry and declarative policy delivery. The package now includes the SOAR webhook, Kubernetes response controls, Wazuh Active Response integration files, Gatekeeper audit exporter, Falco rule source, unified PSS and Gatekeeper policy fixtures, CI validation and deployment documentation.
+James accepted Phase 4 as implementation-complete, with operational acceptance pending. His review recognized the honest separation of source tests, CI results, lab evidence and live deployment status; the Gatekeeper exporter hardening; the scoped Kubernetes response permissions; the image supply-chain controls; and the diagnostics added for the ARM64 smoke-test timeout.
 
-The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I applied the Phase 4 Kubernetes manifests to the kind validation cluster. The supporting resources, including the SOAR Service, Deployment, ServiceAccount, RBAC, ConfigMap and HMAC Secret, were created. However, the SOAR container could not start. Containerd reported an incomplete image record for the pinned GHCR digest, resulting in a CreateContainerError. I stopped further deployment retries and scaled the Deployment to zero. No SOAR application instance reached a running state, and no automated containment was executed. I am keeping those items separate from the verified CI results rather than presenting them as completed.
+This report records the accepted implementation and the remediation requirements from that review. It does not present source-level tests as live operational proof.
 
-## 2. Work delivered
+The principal environment dependency is the absence of an available live Wazuh Manager. This limitation is known to the project stakeholders. The Wazuh Active Response and dispatcher integration files, Gatekeeper-to-Wazuh collection configuration and supporting rules exist in the repository, but cannot be installed, exercised or accepted end to end without the Manager. Wazuh-dependent alert ingestion, manager-side rule evaluation, Active Response execution and the full detection-to-response chain therefore remain unverified. Work that can be performed independently, including application tests, queue tests, Calico policy validation, Kubernetes manifest hardening and CI improvements, does not need to wait for Wazuh.
 
-### 2.1 SOAR webhook and Kubernetes response
+## 2. Accepted implementation
 
-I extended the FastAPI service with:
+### 2.1 SOAR service and response controls
 
-- HMAC-SHA256 request authentication and timestamp validation.
-  - The webhook enforces a maximum timestamp skew of 300 seconds as a freshness check. This limits the period in which an old signed request can be replayed, but it is not complete replay protection. A captured, valid request may still be replayed within the accepted window. The timestamp check must therefore not be described as nonce-based or one-time request protection.
-- A request-size limit and strict agent, Wazuh rule ID and namespace allowlists.
-- Kubernetes API access through a dedicated ServiceAccount.
-- A precondition check for the named quarantine NetworkPolicy. The policy must select the quarantine label, include both ingress and egress policy types, and contain no allow rules.
-- Pod quarantine labels and audit annotations.
-- A separate endpoint-eligibility label so Services configured with the required selector can remove quarantined Pods from their EndpointSlices.
-- Quarantine-only response for rules 100501 and 100502. Automatic deletion is disabled to preserve evidence and prevent destructive responses to legitimate shell activity.
+The FastAPI service implements HMAC-SHA256 request authentication, request-size enforcement, timestamp freshness validation, agent/rule/namespace allowlists, Kubernetes response-target checks and restricted response operations. It uses a dedicated ServiceAccount and namespaced RBAC. Pod deletion is not granted.
 
-I kept controller-managed Pods out of the deletion path. Deleting a controller-owned Pod without changing its workload template can result in an unquarantined replacement. Those Pods are quarantined and preserved instead.
+The configured timestamp window is 300 seconds. This limits the age of accepted signed requests but is not nonce-based replay protection and does not guarantee one-time processing.
 
-The service fails closed while dataplane enforcement is not explicitly attested. Its precondition checks the named Kubernetes NetworkPolicy configuration; the live Calico Tier and GlobalNetworkPolicy provide the separate ingress and egress enforcement layer. The deployment configuration currently leaves `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false`.
+The service checks the original event time for maximum alert age. The dispatcher must preserve that original event timestamp when retrying an event; it must not replace the event time with the time of each delivery attempt.
 
-### 2.2 Wazuh Active Response delivery
+### 2.2 Alert durability
 
-I added a Wazuh Active Response script that accepts only the configured agent and rules 100501/100502, then writes the alert to a durable local spool. A separate dispatcher retries delivery and signs the request with the shared HMAC key.
+The repository includes a durable spool and dispatcher path with retry limits, dead-letter handling, duplicate protection, chronological event naming and per-event error handling. The acceptance scope includes ensuring that an expired or repeatedly failing event cannot block later queue entries, and that a 503 response cannot leave an event retrying indefinitely.
 
-The connection is designed around a loopback-only manager listener, a reverse SSH tunnel initiated from Kali, and a local Kubernetes port-forward. The webhook is not designed to be exposed publicly.
+The associated unit tests cover the queue and delivery behaviours. These results establish tested source behaviour only; live Wazuh execution remains pending.
 
-The Active Response and dispatcher files are source-controlled. They have not been installed or executed on the live Wazuh Manager.
+### 2.3 Calico quarantine isolation
 
-### 2.3 Gatekeeper audit telemetry
+The selected quarantine mechanism is Calico GlobalNetworkPolicy with explicit ingress and egress `Deny` actions in a dedicated Calico tier. This is intentional: Kubernetes NetworkPolicies are additive, so a Kubernetes deny-all policy alone cannot override another matching allow policy.
 
-I added a read-only exporter for:
+The recorded lab acceptance tests used direct Pod IP connectivity checks and an additional Kubernetes allow policy that selected the quarantined Pod. In the tested namespaces, ingress and egress probes were blocked while the overlapping allow policy remained present. Recovery was also tested.
 
-- `K8sAegisContainerSecurity`
-- `K8sAegisImageIntegrity`
+Evidence references:
+- `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt`, SHA-256 `90eb0fea0c76f9a944d30d2ced02eaf8ada9bfe4e40f0121748c6c01eb91cc91`.
+- `evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt`, SHA-256 `be454208be700776f47862178379d05b6cb7500c2af0027e06626c0801e1387c`.
+- `evidence/phase4/20261203T113817Z-calico-recovery-verified/calico-recovery-acceptance.txt`, SHA-256 `e4c37c5e19c50f61dc3c3b6bd6299f124ffd4d994964ef65d20e6137e0b7632d`.
 
-The exporter reads persisted Gatekeeper constraint violations, normalizes them to JSONL, and emits resolution records when a previously observed violation disappears. Wazuh localfile collection and custom rules 100503/100504 are included.
+These records demonstrate the tested Calico dataplane behaviour. They do not demonstrate that the SOAR service initiated quarantine, that EndpointSlice removal occurred through the response handler, or that Wazuh delivered an alert to SOAR.
 
-The exporter normalization tests passed. Live Gatekeeper polling, Wazuh agent ingestion and manager alert generation remain outstanding.
+### 2.4 Gatekeeper audit exporter
 
-### 2.4 Falco and policy GitOps
+The exporter includes truncation detection, completed-audit validation, fail-closed checkpoint handling, atomic checkpoint writes and transition tracking. An incomplete audit snapshot must not cause previously observed violations to be marked resolved.
 
-I added a Phase 4 Falco rule source and a ConfigMap generator. The write rule retains the existing Aegis rule identity and extends its scope to the Phase 4 response-target workload. The built-in Falco `Terminal shell in container` rule remains the event source for rule 100502.
+The 12 exporter tests were reported as passing in the reviewed CI evidence. Live Gatekeeper polling and delivery of the resulting records into Wazuh remain unverified because the Wazuh Manager environment is unavailable.
 
-I also added declarative Kubernetes namespaces, RBAC, quarantine NetworkPolicies, the SOAR Deployment and the unified Gatekeeper constraints. The existing Phase 2 ConstraintTemplates remain the canonical templates and are reused without changing the older project directory.
+### 2.5 Falco
 
-The Falco ConfigMap has not been reconciled into the live Helm release. The deployment operator must merge it with the current chart configuration and avoid loading a duplicate copy of the existing write rule.
+Falco rule and configuration validation can be performed independently of Wazuh. Repository-level validation has been recorded. Falco is not technically dependent on Wazuh to execute runtime detection.
 
-### 2.5 Unified PSS and Gatekeeper controls
+What remains unavailable is the Wazuh-dependent telemetry and response integration. Live Falco runtime/driver verification, reconciliation with the deployed Helm release and the Falco-to-Wazuh-to-SOAR chain must be reported separately. No eBPF-backed operational path is claimed without live driver evidence.
 
-I defined `aegis-unified-policy` with native Pod Security Admission `restricted:v1.33` and both Aegis Gatekeeper constraints.
+### 2.6 Container supply chain and CI
 
-The CI admission matrix covered:
+The reviewed implementation includes a digest-pinned Python base image, hash-locked Python dependencies, a non-root runtime, read-only root filesystem, dropped capabilities, no-new-privileges, multi-architecture image validation, Trivy scanning, SBOM generation and signed provenance.
 
-| Test | Expected result | CI result |
-|---|---|---|
-| Secure non-root Pod, read-only root filesystem and digest-pinned image | Admitted by PSS and Gatekeeper | Passed |
-| Privileged Pod | Rejected by native PSS | Passed |
-| PSS-compatible Pod with writable root filesystem | Rejected by Gatekeeper | Passed |
-| PSS-compatible Pod with tag-only image | Rejected by Gatekeeper | Passed |
+The SOAR image pinned in the Deployment is:
+`ghcr.io/serra-valle/aegis-soar@sha256:7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`.
 
-These were server-side dry-run admission checks in a disposable CI cluster. The positive fixture uses a syntactically valid placeholder digest and is not a pullable image.
+The latest previously recorded successful security CI run was `47799598624`, on commit `9d0adef9122f24715472f72fa18c384efc1d350a`. That run validated the scope configured in `phase4-security-ci.yml`; it did not prove Wazuh integration, live Falco operation, or end-to-end containment. Remediation-branch CI must be assessed from its own run result after the new branch changes are pushed.
 
-### 2.6 Container image supply chain
+## 3. Attestation and controlled rollout
 
-I replaced the Debian slim base after the first complete Trivy report identified 47 HIGH OS-package findings across 11 CVEs with no fixed Trixie package versions available at scan time. The replacement uses the immutable `python:3.12.16-alpine3.24` base digest. I also upgraded pip to 26.2.0 for dependency installation, then removed pip and its bundled installer from the runtime image.
+The configuration value `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false` blocks **all response actions, including quarantine**. The readiness endpoint also depends on this value, so the Deployment remains NotReady while it is false. It is not merely a gate for destructive Pod deletion.
 
-The final image is:
+The value must remain false until the live enforcement prerequisites are verified. The controlled enablement sequence is:
 
-```text
-ghcr.io/serra-valle/aegis-soar@sha256:7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc
-```
+1. Confirm the intended cluster context, namespace labels, Calico tier and GlobalNetworkPolicy.
+2. Verify the Calico policy selects the exact quarantine label and explicitly denies both ingress and egress.
+3. Repeat the adversarial test with a second Kubernetes allow policy selecting the same test Pod; confirm both directions remain blocked.
+4. Verify normal traffic before quarantine and recovery after quarantine removal.
+5. Verify the SOAR response-target and Service endpoint-selector contract, including EndpointSlice removal where required.
+6. Confirm the SOAR ingress boundary and the loopback-only Wazuh reverse-tunnel/port-forward path.
+7. Review the evidence, confirm no Pod-delete permission is present, and obtain the required operational approval.
+8. Only then change the attestation to true through a reviewed deployment change, roll out the Deployment, and verify readiness and response behaviour using a controlled test event.
+9. If any check fails, revert the attestation to false and keep response disabled.
 
-The image was published for `linux/amd64` and `linux/arm64`. Both architecture smoke tests ran the service as UID/GID 10001 with a read-only root filesystem, all capabilities dropped and no-new-privileges. The health endpoint returned HTTP 200. Readiness returned the expected HTTP 503 while the HMAC secret was absent, confirming the service remained fail-closed.
+No one should set the flag to true merely to make readiness pass.
 
-Trivy 0.76.2 scanned all severities with vulnerability, misconfiguration and secret scanners on both architecture manifests. The final reports contained zero findings on AMD64 and ARM64. The full JSON reports are retained as workflow artifact [14351327524](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44134158272).
+## 4. Eviction and evidence preservation
 
-The image includes a BuildKit SBOM and a Sigstore-signed provenance attestation. The attestation was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and the [Rekor transparency log](https://search.sigstore.dev?logIndex=3949778857). The immutable digest is pinned in the Kubernetes Deployment manifest.
+Rule 100502 can match legitimate terminal-shell activity, including an authorized `kubectl exec`. It must not automatically trigger destructive deletion. A zero-grace Pod deletion can destroy volatile and workload evidence.
 
-This validates the image artifact only. The Deployment has not been rolled out and no live containment has occurred.
+The current safe posture is to preserve the Pod, keep automatic deletion disabled and omit the Pod-delete verb from the Role. Before any future, separately approved deletion, responders must preserve the Pod description and labels, owner references, namespace and node identity, container status, relevant logs, Kubernetes events, relevant audit records, network-policy and EndpointSlice state, and any application-specific volatile evidence available. Evidence should be timestamped, access-controlled and hashed before deletion is considered. Controller-managed Pods require additional care because deleting them can result in an unquarantined replacement.
 
-### 2.7 Consolidated-head CI revalidation
+## 5. Wazuh dependency and operational acceptance
 
-After consolidating the delivery documentation and improving the ARM64 smoke-test diagnostics, I ran the Phase 4 pipeline again against commit `3c40483b2714c09e74405662f983eecb1e4a596b`.
+A live Wazuh Manager was not available for this work. This is an acknowledged environment dependency, not a completed integration. The following remain unverified until the Manager is restored and access is provided:
 
-[Push run 44137127343](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343) passed all three jobs. [PR run 44137140455](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137140455) passed both Phase 4 pull-request checks, and [policy regression run 44137140567](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137140567) passed both policy-regression jobs.
+- Installation and configuration of the Active Response and dispatcher on the Manager.
+- Live alert delivery and manager-side rule evaluation.
+- Durable spool delivery from the Manager to the SOAR endpoint.
+- Gatekeeper JSONL ingestion and rules 100503/100504 alert generation.
+- Falco-to-Wazuh telemetry delivery.
+- End-to-end detection, authenticated delivery, response and containment.
 
-The consolidated-head push produced an additional multi-architecture image:
+Falco rule validation, Python unit tests, queue tests, exporter tests, Kubernetes policy tests and CI improvements can be completed without Wazuh and should continue independently.
 
-```text
-ghcr.io/serra-valle/aegis-soar@sha256:6993a33a9e0873f5b7b37a255740e6e7d0dbc7e3286b85725d8ad7fb4c2cc05d
-```
+## 6. Current deployment safety state
 
-Both architecture smoke tests passed with the service running as UID/GID 10001, a read-only root filesystem, all capabilities dropped and no-new-privileges. Trivy 0.76.2 reported zero vulnerability, misconfiguration and secret findings on AMD64 and ARM64. The full reports are retained as [artifact 14352298031](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343/artifacts/14352298031). Signed provenance was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68736375), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3950054994).
+The last recorded deployment attempt created the SOAR Service, Deployment, ServiceAccount, RBAC, ConfigMap and HMAC Secret. The SOAR Pod did not reach Running because containerd reported an incomplete image record for the pinned GHCR digest, resulting in CreateContainerError. The Deployment was scaled to zero and no SOAR application instance was accepted as running.
 
-The first consolidated push attempt, [run 44136227347](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44136227347), did not pass because the ARM64 health endpoint failed to respond within the original 30-second smoke-test window. That run stopped before Trivy scanning and provenance attestation. I increased the startup deadline to 120 seconds and added container state, exit-code, log and health-response capture for future failures. The subsequent run passed on both architectures. This is consistent with startup-time sensitivity under emulation; I did not treat the first timeout as proof of an application defect.
+The deployment configuration recorded:
+- `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false`.
+- `AEGIS_DELETE_UNMANAGED_PODS=false`.
+- `AEGIS_EVICT_RULE_IDS=""`.
+- No Pod-delete permission in the SOAR Role.
 
-The Deployment manifest remains pinned to the earlier verified image digest `sha256:7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc` from run 44134158272. The new digest is independently verified but has not been promoted into the manifest. Neither image has been deployed.
+No automated containment was executed. The environment must not be described as operationally ready.
 
-## 3. Automated validation results
+## 7. Remediation status
 
-[GitHub Actions run 44137127343](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343) passed all three jobs on consolidated commit `3c40483b2714c09e74405662f983eecb1e4a596b`. The Phase 4 [PR run 44137140455](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137140455) and [policy regression run 44137140567](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137140567) also passed. The earlier [run 43828411989](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/43828411989) remains the original source and policy baseline, while run 44134158272 validates the image digest currently pinned in the Deployment manifest.
+James's review is the acceptance baseline. The remediation branch is intended to address the remaining source, CI and documentation items without reopening Phase 3 or replacing existing evidence.
 
-| Validation | Result |
+| Review area | Current position |
 |---|---|
-| SOAR and Gatekeeper exporter Python unit tests | 19 passed |
-| Python compilation of application, collector and Active Response scripts | Passed |
-| Wazuh XML configuration parsing | Passed |
-| OPA 0.62.1 regression | 10/10 passed |
-| Falco 0.45.0 rule validation | Passed |
-| Kubernetes Kustomize build | Passed |
-| Falco ConfigMap Kustomize build | Passed |
-| Kubernetes 1.33.12 and Gatekeeper 3.23.1 admission matrix | All four expected outcomes passed |
-| Multi-architecture image build | AMD64 and ARM64 published |
-| Hardened runtime smoke tests | Both architectures passed under non-root, read-only-root, no-capability and no-new-privileges settings |
-| Trivy 0.76.2 full scan | Zero vulnerability, misconfiguration and secret findings on both architectures |
-| SBOM and provenance | BuildKit SBOM attached; Sigstore-signed provenance uploaded to GitHub, GHCR and Rekor |
+| Calico explicit-deny isolation and overlapping allow-policy test | Existing lab evidence recorded; preserve and reference it |
+| Original event time, maximum age, bounded retry, DLQ, chronological order and continue-past-stuck-event behaviour | Present in source/test scope; rerun full tests on remediation branch |
+| HTTP, allowlist, secret, spool, duplicate, retry, ordering and age tests | Present in source/test scope; rerun full tests on remediation branch |
+| Timestamped raw admission, audit and Calico evidence | Existing evidence records must be retained; verify all required raw outputs and hashes are committed |
+| Attestation semantics and controlled rollout | Clarified in this report; status documents must match |
+| Eviction safety and delete RBAC | Deletion remains disabled and delete permission absent |
+| CI triggers, immutable action references, checksum verification and schema validation | Remediation CI must pass on the branch; do not infer success from the earlier run |
+| SOAR namespace ingress boundary | Policy manifest added; host-origin port-forward behaviour must be validated against the actual cluster topology |
+| Dispatcher/exporter systemd sandboxing | Existing unit hardening must be retained and verified |
+| Repeatable test workload and Service manifests | Confirm repository fixtures and acceptance procedure before live rollout |
+| Wazuh integration and end-to-end containment | Pending live Wazuh Manager availability |
 
-The consolidated-head run validates the application, policy, manifests and image pipeline at commit `3c40483b2714c09e74405662f983eecb1e4a596b`. The additional image digest from that run is independently verified, while the SOAR Deployment manifest continues to pin the previously verified digest `7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`. These CI results are separate from the live Calico network-isolation acceptance tests recorded in Section 5.
+## 8. Final status
 
-## 4. Items still required for live acceptance
+Phase 4 remains **implementation-complete with operational acceptance pending**, consistent with James's acceptance.
 
-I have not marked Phase 4 as fully complete because these tasks still require execution and evidence:
+The strongest verified outcomes are the SOAR and exporter implementation, the recorded unit-test results, the Calico isolation lab evidence including an overlapping Kubernetes allow policy, the Gatekeeper exporter safeguards, and the hardened image supply-chain work.
 
-1. Securely provision the existing Kubernetes HMAC Secret on the Wazuh Manager using the same high-entropy key. Keep the key outside Git and transfer it securely.
-2. Validate the target Phase 4 cluster context, Kubernetes v1.37.0 / Calico 3.33.0 compatibility, and the restricted:v1.33 PSS label before applying manifests.
-3. Resolve the containerd image-record failure, then deploy the SOAR application to `aegis-soar-system` and verify its rollout, readiness and HMAC configuration. The Kubernetes Deployment resource was created and applied, but its container failed with CreateContainerError. The Deployment is currently scaled to zero.
-4. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
-5. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
-6. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
-7. Reconcile the Falco ConfigMap into the live Helm release and verify that the existing rule is not duplicated.
-8. Capture the deployed Falco driver mode. I have not verified that the live Phase 4 path is using eBPF, so I am not describing it as eBPF-validated.
-9. Capture genuine end-to-end containment logs and attach them to the evidence package.
-
-Calico ingress and egress isolation has now passed live acceptance testing in both allowlisted namespaces. EndpointSlice behavior remains unverified. The SOAR dataplane-attestation setting must remain false until the complete set of required enforcement checks has been performed and verified through the SOAR deployment path.
-
-## 5. Live network-isolation acceptance
-
-On 3 December 2026, I validated the Calico quarantine policy against live workloads in both allowlisted namespaces.
-
-| Acceptance environment | Positive control | Quarantined behavior | Adversarial allow policy | Result |
-|---|---|---|---|---|
-| `aegis-policy-test` | HTTP 200 in both directions | Ingress and egress probes blocked after quarantine label | Present and selecting the target | PASS |
-| `aegis-unified-policy` | HTTP 200 in both directions | Ingress and egress probes timed out after quarantine label | Present, selecting the target, and allowing all ingress and egress | PASS |
-
-The tests used direct Pod IPs for the connectivity probes. This avoids relying on Service DNS resolution for the isolation result. In the unified namespace, both workloads remained Running and Ready after quarantine. The Calico `aegis-quarantine` Tier and `aegis-quarantine-isolation` GlobalNetworkPolicy were present. The GlobalNetworkPolicy applies explicit ingress and egress Deny actions to Pods carrying `aegis.security/status=quarantined` in the two allowlisted namespaces.
-
-Evidence:
-
-- `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt`
-  - SHA-256: `90eb0fea0c76f9a944d30d2ced02eaf8ada9bfe4e40f0121748c6c01eb91cc91`
-- `evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt`
-  - SHA-256: `be454208be700776f47862178379d05b6cb7500c2af0027e06626c0801e1387c`
-  - The accompanying SHA-256 file was checked successfully with `sha256sum -c`.
-
-These tests establish live Calico ingress and egress isolation in the two tested namespaces, including resistance to an overlapping Kubernetes NetworkPolicy that allows all traffic. They do not establish EndpointSlice removal, SOAR-driven quarantine, Wazuh-to-SOAR delivery, or complete end-to-end containment.
-
-## 6. Submission status
-
-I opened [draft PR #2](https://github.com/serra-valle/Cybersecurity-portfolio/pull/2) against the Phase 3 branch. It is intentionally stacked on [Phase 3 PR #1](https://github.com/serra-valle/Cybersecurity-portfolio/pull/1), so Phase 3 should be merged first. Phase 4 can then be retargeted to `main`.
-
-The assigned target date was 13 November 2026. This report is updated on 7 December 2026. Implementation, deployment and acceptance dates reflect the evidence captured at the time; no work is backdated.
-
-**Current conclusion:** The Phase 4 implementation, automated validation and immutable SOAR image supply-chain checks have been completed and documented. Live Calico quarantine isolation has passed direct-IP acceptance tests in `aegis-policy-test` and `aegis-unified-policy`, including an adversarial overlapping Kubernetes allow-policy scenario. The Kubernetes manifests and supporting resources were applied, but the SOAR container failed to start because containerd reported an incomplete image record for the pinned digest. The Deployment was scaled to zero. EndpointSlice removal through the response handler, Wazuh-to-SOAR delivery and end-to-end containment have not been demonstrated. Phase 4 is implementation-validated, with operational acceptance outstanding.
+The live Wazuh integration, runtime telemetry chain, SOAR deployment readiness and end-to-end containment have not been demonstrated. Those items remain release blockers. No claim of production deployment or successful Wazuh-driven containment is made.
