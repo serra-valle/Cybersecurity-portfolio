@@ -105,16 +105,8 @@ def quarantine_pod(
                 _content_type="application/merge-patch+json",
             )
 
-        # A previous request may have patched quarantine successfully but lost
-        # the delete response. Retry high-risk unmanaged-Pod eviction safely.
-        if is_high_risk and settings.delete_unmanaged_pods and not owner_references:
-            core_api.delete_namespaced_pod(
-                name=event.pod_name,
-                namespace=event.namespace,
-                grace_period_seconds=0,
-                propagation_policy="Background",
-            )
-            return {"status": "evicted", "reason": "high_risk_unmanaged_pod"}
+        # Never delete during automated containment. Preserve the Pod and its
+        # runtime state for evidence collection and analyst-led disposition.
         return {"status": "already_quarantined", "reason": "idempotent_noop"}
 
     quarantined_at = datetime.now(timezone.utc).isoformat()
@@ -143,28 +135,19 @@ def quarantine_pod(
         _content_type="application/merge-patch+json",
     )
 
-    if is_high_risk and settings.delete_unmanaged_pods and not owner_references:
-        # Immediate eviction is deliberately limited to unmanaged Pods.
-        # Deleting a controller-owned Pod without changing its template can
-        # cause an unquarantined replacement to be created.
-        core_api.delete_namespaced_pod(
-            name=event.pod_name,
-            namespace=event.namespace,
-            grace_period_seconds=0,
-            propagation_policy="Background",
-        )
-        return {"status": "evicted", "reason": "high_risk_unmanaged_pod"}
-
+    # Automated containment preserves all Pods, including high-risk
+    # unmanaged workloads. Evidence acquisition and any later deletion
+    # require a separate, explicitly approved workflow.
     if owner_references:
         return {
             "status": "quarantined",
             "reason": "controller_managed_pod_preserved",
         }
 
-    if is_high_risk and not settings.delete_unmanaged_pods:
+    if is_high_risk:
         return {
             "status": "quarantined",
-            "reason": "eviction_disabled_by_configuration",
+            "reason": "high_risk_pod_preserved_for_evidence",
         }
 
     return {"status": "quarantined", "reason": "network_policy_selected"}

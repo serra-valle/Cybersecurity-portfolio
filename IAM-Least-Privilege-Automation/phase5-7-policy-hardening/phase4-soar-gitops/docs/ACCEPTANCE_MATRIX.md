@@ -9,8 +9,8 @@ This matrix defines the expected evidence. A source file, unit test, CI workflow
 | AR-03 | Quarantine preconditions | Explicit response-target Pod and verified deny-all NetworkPolicy | Missing policy, wrong selector, missing policy type or unattested dataplane blocks mutation | Mocked response tests passed in CI run 44137127343; live test pending |
 | AR-04 | Pod quarantine | Quarantine label and audit annotations applied | Unlabelled Pod remains unchanged | Mocked response test passed in CI run 44137127343; live test pending |
 | AR-05 | Service endpoint exclusion | Endpoint label changes to false and configured Service selector removes the Pod | A Service without the required selector is not assumed to exclude the Pod | Code and selector contract present; EndpointSlice test pending |
-| AR-06 | Network isolation | Calico blocks ingress and egress to/from quarantined Pod | Any successful packet path fails acceptance | Not tested; attestation remains false |
-| AR-07 | High-risk eviction | Rule 100502 deletes an unmanaged target Pod with zero-second grace | Controller-managed Pod is quarantined and not deleted | Mocked response tests passed in CI run 44137127343; live test pending |
+| AR-06 | Network isolation | Calico blocks ingress and egress to/from quarantined Pod, including with an overlapping Kubernetes allow policy | Any successful packet path fails acceptance | Passed for controlled workloads in `aegis-policy-test` and `aegis-unified-policy`; evidence: `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt` (SHA-256 `90eb0fea0c76f9a944d30d2ced02eaf8ada9bfe4e40f0121748c6c01eb91cc91`) and `evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt` (SHA-256 `be454208be700776f47862178379d05b6cb7500c2af0027e06626c0801e1387c`); SOAR-driven quarantine remains pending |
+| AR-07 | High-risk event handling and eviction safety | High-risk events preserve the target Pod for investigation and apply only approved quarantine behavior | Pod deletion remains disabled; no zero-grace deletion is permitted; controller-managed Pods are preserved to prevent an unquarantined replacement | Source behavior and mocked response tests are present; live SOAR response validation remains pending. Rule 100502 may match legitimate terminal-shell or kubectl exec activity, so alerts require validation before any destructive response. Preserve relevant Pod state, logs, events and other available evidence before any separately authorized deletion. |
 | GT-01 | Gatekeeper audit export | Persisted container-security violations become JSONL events | Incomplete or malformed violation records are ignored | Normalization, transition and snapshot-integrity tests passed in CI run 44142985557; live API polling pending |
 | GT-02 | Gatekeeper image audit | Persisted image-integrity violations become JSONL events | Missing digest violation is not silently dropped | Normalization, transition and snapshot-integrity tests passed in CI run 44142985557; live API polling pending |
 | GT-03 | Audit snapshot integrity and restart safety | Completed, untruncated audit snapshots produce active/resolved transitions; checkpoint survives service restart | Missing audit timestamp, malformed/truncated status or corrupt checkpoint must not clear prior active findings | 12 collector tests passed in CI run 44142985557; live Gatekeeper API validation pending |
@@ -45,3 +45,17 @@ Before setting \`AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=true\`:
 8. Repeat after a fresh Pod creation to check that the workload controller does not recreate an unquarantined replacement.
 
 Until all applicable checks pass, the SOAR readiness endpoint must remain unready and automated containment must not be enabled.
+
+
+## 3 December 2026 live evidence update
+
+AR-06 is passed only for the two controlled Calico isolation scenarios cited in its evidence field. The tests demonstrated ingress and egress blocking despite an additional Kubernetes NetworkPolicy allowing traffic. This does not establish that the SOAR response handler performed the quarantine or that EndpointSlice removal occurred through that handler.
+
+The release remains incomplete. Keep `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false` and deletion disabled until the remaining SOAR, Wazuh, dispatcher, Gatekeeper and Falco runtime acceptance tests pass.
+
+
+## 7 December 2026 deployment attempt
+
+The Phase 4 Kubernetes manifests were applied to the kind validation cluster. The SOAR Service, Deployment, ServiceAccount, RBAC, ConfigMap and HMAC Secret were created. The SOAR Pod did not reach a running state. Containerd reported an incomplete image record for the pinned GHCR image, and Kubernetes reported CreateContainerError. Further retries were stopped and the Deployment was scaled to zero. No SOAR response action or end-to-end containment was executed.
+
+This deployment attempt does not change the AR-06 result: the controlled Calico ingress and egress isolation tests passed independently. SOAR-driven quarantine, EndpointSlice removal and Wazuh-to-SOAR delivery remain unaccepted.

@@ -1,16 +1,16 @@
 # Aegis Guardrail Phase 4 Delivery Report
 
-**Prepared:** 17 November 2026  
+**Prepared:** 7 December 2026
 **Prepared by:** Security Engineering  
 **Repository:** `serra-valle/Cybersecurity-portfolio`  
-**Branch:** `aegis-phase4-soar-gitops-20261112`  
+**Branch:** `aegis-phase4-remediation-20261202`
 **Pull request:** [#2, Aegis Phase 4](https://github.com/serra-valle/Cybersecurity-portfolio/pull/2)
 
 ## 1. Executive summary
 
 I prepared the Phase 4 implementation package for automated Kubernetes response, Gatekeeper audit telemetry and declarative policy delivery. The package now includes the SOAR webhook, Kubernetes response controls, Wazuh Active Response integration files, Gatekeeper audit exporter, Falco rule source, unified PSS and Gatekeeper policy fixtures, CI validation and deployment documentation.
 
-The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I have not deployed the Phase 4 package into the target lab or run the end-to-end Wazuh-to-SOAR-to-Kubernetes containment path. I am keeping those items separate from the verified CI results rather than presenting them as completed.
+The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I applied the Phase 4 Kubernetes manifests to the kind validation cluster. The supporting resources, including the SOAR Service, Deployment, ServiceAccount, RBAC, ConfigMap and HMAC Secret, were created. However, the SOAR container could not start. Containerd reported an incomplete image record for the pinned GHCR digest, resulting in a CreateContainerError. I stopped further deployment retries and scaled the Deployment to zero. No SOAR application instance reached a running state, and no automated containment was executed. I am keeping those items separate from the verified CI results rather than presenting them as completed.
 
 ## 2. Work delivered
 
@@ -19,16 +19,17 @@ The automated source, policy admission and multi-architecture image checks passe
 I extended the FastAPI service with:
 
 - HMAC-SHA256 request authentication and timestamp validation.
+  - The webhook enforces a maximum timestamp skew of 300 seconds as a freshness check. This limits the period in which an old signed request can be replayed, but it is not complete replay protection. A captured, valid request may still be replayed within the accepted window. The timestamp check must therefore not be described as nonce-based or one-time request protection.
 - A request-size limit and strict agent, Wazuh rule ID and namespace allowlists.
 - Kubernetes API access through a dedicated ServiceAccount.
 - A precondition check for the named quarantine NetworkPolicy. The policy must select the quarantine label, include both ingress and egress policy types, and contain no allow rules.
 - Pod quarantine labels and audit annotations.
 - A separate endpoint-eligibility label so Services configured with the required selector can remove quarantined Pods from their EndpointSlices.
-- Immediate zero-second deletion for the configured high-risk rule 100502, limited to unmanaged response-target Pods.
+- Quarantine-only response for rules 100501 and 100502. Automatic deletion is disabled to preserve evidence and prevent destructive responses to legitimate shell activity.
 
 I kept controller-managed Pods out of the deletion path. Deleting a controller-owned Pod without changing its workload template can result in an unquarantined replacement. Those Pods are quarantined and preserved instead.
 
-The service fails closed while NetworkPolicy dataplane enforcement is not attested. The deployment configuration currently leaves `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false`.
+The service fails closed while dataplane enforcement is not explicitly attested. Its precondition checks the named Kubernetes NetworkPolicy configuration; the live Calico Tier and GlobalNetworkPolicy provide the separate ingress and egress enforcement layer. The deployment configuration currently leaves `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false`.
 
 ### 2.2 Wazuh Active Response delivery
 
@@ -127,29 +128,49 @@ The Deployment manifest remains pinned to the earlier verified image digest `sha
 | Trivy 0.76.2 full scan | Zero vulnerability, misconfiguration and secret findings on both architectures |
 | SBOM and provenance | BuildKit SBOM attached; Sigstore-signed provenance uploaded to GitHub, GHCR and Rekor |
 
-The consolidated-head run validates the current application, policy, manifests and image pipeline at commit `3c40483b2714c09e74405662f983eecb1e4a596b`. The additional image digest from that run is independently verified, while the Deployment manifest continues to pin the previously verified digest `7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`. These CI results do not constitute a live Phase 4 deployment or runtime network-isolation test.
+The consolidated-head run validates the application, policy, manifests and image pipeline at commit `3c40483b2714c09e74405662f983eecb1e4a596b`. The additional image digest from that run is independently verified, while the SOAR Deployment manifest continues to pin the previously verified digest `7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`. These CI results are separate from the live Calico network-isolation acceptance tests recorded in Section 5.
 
 ## 4. Items still required for live acceptance
 
 I have not marked Phase 4 as fully complete because these tasks still require execution and evidence:
 
-1. Provision the same high-entropy HMAC secret on Wazuh Manager and as the Kubernetes Secret. Keep it outside Git and transfer it securely.
+1. Securely provision the existing Kubernetes HMAC Secret on the Wazuh Manager using the same high-entropy key. Keep the key outside Git and transfer it securely.
 2. Validate the target Phase 4 cluster context, Kubernetes v1.37.0 / Calico 3.33.0 compatibility, and the restricted:v1.33 PSS label before applying manifests.
-3. Apply the Phase 4 manifests to the dedicated Phase 4 lab. The verified image digest is already pinned, but no Deployment rollout has occurred.
-4. Prove Calico blocks both ingress and egress to quarantined Pods.
-5. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
-6. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
-7. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
-8. Reconcile the Falco ConfigMap into the live Helm release and verify that the existing rule is not duplicated.
-9. Capture the deployed Falco driver mode. I have not verified that the live Phase 4 path is using eBPF, so I am not describing it as eBPF-validated.
-10. Capture genuine end-to-end containment logs and attach them to the evidence package.
+3. Resolve the containerd image-record failure, then deploy the SOAR application to `aegis-soar-system` and verify its rollout, readiness and HMAC configuration. The Kubernetes Deployment resource was created and applied, but its container failed with CreateContainerError. The Deployment is currently scaled to zero.
+4. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
+5. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
+6. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
+7. Reconcile the Falco ConfigMap into the live Helm release and verify that the existing rule is not duplicated.
+8. Capture the deployed Falco driver mode. I have not verified that the live Phase 4 path is using eBPF, so I am not describing it as eBPF-validated.
+9. Capture genuine end-to-end containment logs and attach them to the evidence package.
 
-The SOAR dataplane-attestation setting must remain false until the ingress, egress and EndpointSlice checks are complete.
+Calico ingress and egress isolation has now passed live acceptance testing in both allowlisted namespaces. EndpointSlice behavior remains unverified. The SOAR dataplane-attestation setting must remain false until the complete set of required enforcement checks has been performed and verified through the SOAR deployment path.
 
-## 5. Submission status
+## 5. Live network-isolation acceptance
+
+On 3 December 2026, I validated the Calico quarantine policy against live workloads in both allowlisted namespaces.
+
+| Acceptance environment | Positive control | Quarantined behavior | Adversarial allow policy | Result |
+|---|---|---|---|---|
+| `aegis-policy-test` | HTTP 200 in both directions | Ingress and egress probes blocked after quarantine label | Present and selecting the target | PASS |
+| `aegis-unified-policy` | HTTP 200 in both directions | Ingress and egress probes timed out after quarantine label | Present, selecting the target, and allowing all ingress and egress | PASS |
+
+The tests used direct Pod IPs for the connectivity probes. This avoids relying on Service DNS resolution for the isolation result. In the unified namespace, both workloads remained Running and Ready after quarantine. The Calico `aegis-quarantine` Tier and `aegis-quarantine-isolation` GlobalNetworkPolicy were present. The GlobalNetworkPolicy applies explicit ingress and egress Deny actions to Pods carrying `aegis.security/status=quarantined` in the two allowlisted namespaces.
+
+Evidence:
+
+- `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt`
+  - SHA-256: `90eb0fea0c76f9a944d30d2ced02eaf8ada9bfe4e40f0121748c6c01eb91cc91`
+- `evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt`
+  - SHA-256: `be454208be700776f47862178379d05b6cb7500c2af0027e06626c0801e1387c`
+  - The accompanying SHA-256 file was checked successfully with `sha256sum -c`.
+
+These tests establish live Calico ingress and egress isolation in the two tested namespaces, including resistance to an overlapping Kubernetes NetworkPolicy that allows all traffic. They do not establish EndpointSlice removal, SOAR-driven quarantine, Wazuh-to-SOAR delivery, or complete end-to-end containment.
+
+## 6. Submission status
 
 I opened [draft PR #2](https://github.com/serra-valle/Cybersecurity-portfolio/pull/2) against the Phase 3 branch. It is intentionally stacked on [Phase 3 PR #1](https://github.com/serra-valle/Cybersecurity-portfolio/pull/1), so Phase 3 should be merged first. Phase 4 can then be retargeted to `main`.
 
-The assigned target date was 13 November 2026. This report is dated 17 November 2026 and does not backdate implementation, deployment or acceptance.
+The assigned target date was 13 November 2026. This report is updated on 7 December 2026. Implementation, deployment and acceptance dates reflect the evidence captured at the time; no work is backdated.
 
-**Current conclusion:** the Phase 4 source package, CI admission suite and immutable SOAR image supply chain are validated. The image digest is pinned but not deployed. Live deployment, network containment, Wazuh integration and runtime evidence are still required before I can report full operational acceptance.
+**Current conclusion:** The Phase 4 implementation, automated validation and immutable SOAR image supply-chain checks have been completed and documented. Live Calico quarantine isolation has passed direct-IP acceptance tests in `aegis-policy-test` and `aegis-unified-policy`, including an adversarial overlapping Kubernetes allow-policy scenario. The Kubernetes manifests and supporting resources were applied, but the SOAR container failed to start because containerd reported an incomplete image record for the pinned digest. The Deployment was scaled to zero. EndpointSlice removal through the response handler, Wazuh-to-SOAR delivery and end-to-end containment have not been demonstrated. Phase 4 is implementation-validated, with operational acceptance outstanding.

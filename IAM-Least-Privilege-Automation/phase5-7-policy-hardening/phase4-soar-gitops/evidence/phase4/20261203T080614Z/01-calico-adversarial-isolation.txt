@@ -1,0 +1,46 @@
+Aegis Phase 4 - Calico adversarial isolation acceptance
+Thu Dec  3 08:06:14 AM UTC 2026
+=== Calico policy ===
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"projectcalico.org/v3","kind":"GlobalNetworkPolicy","metadata":{"annotations":{},"name":"aegis-quarantine-isolation"},"spec":{"egress":[{"action":"Deny"}],"ingress":[{"action":"Deny"}],"namespaceSelector":"projectcalico.org/name in {\"aegis-policy-test\", \"aegis-unified-policy\"}","order":10,"selector":"aegis.security/status == \"quarantined\"","tier":"aegis-quarantine","types":["Ingress","Egress"]}}
+  creationTimestamp: "2026-12-02T18:00:09Z"
+  generation: 1
+  labels:
+    projectcalico.org/tier: aegis-quarantine
+  name: aegis-quarantine-isolation
+  resourceVersion: "422308"
+  uid: e8584ccb-419e-4c7e-a4a4-d318909624c2
+spec:
+  egress:
+  - action: Deny
+  ingress:
+  - action: Deny
+  namespaceSelector: projectcalico.org/name in {"aegis-policy-test", "aegis-unified-policy"}
+  order: 10
+  selector: aegis.security/status == "quarantined"
+  tier: aegis-quarantine
+  types:
+  - Ingress
+  - Egress
+=== Remove quarantine label for positive control ===
+pod/quarantine-target unlabeled
+=== Positive control: peer to target ===
+HTTP 200
+=== Positive control: target to peer ===
+HTTP 200
+=== Reapply quarantine label ===
+pod/quarantine-target labeled
+=== Adversarial ingress check ===
+BLOCKED: URLError(TimeoutError('timed out'))
+=== Adversarial egress check ===
+BLOCKED: URLError(TimeoutError('timed out'))
+=== Final Pod and policy state ===
+NAME                READY   STATUS    RESTARTS   AGE   IP              NODE                             NOMINATED NODE   READINESS GATES   LABELS
+quarantine-target   1/1     Running   0          14h   10.240.39.121   aegis-phase4-lab-control-plane   <none>           <none>            aegis.security/status=quarantined,app=aegis-quarantine-acceptance
+test-peer           1/1     Running   0          14h   10.240.39.122   aegis-phase4-lab-control-plane   <none>           <none>            app=aegis-quarantine-peer
+NAME                                POD-SELECTOR                                                        AGE
+adversarial-allow-quarantined-pod   aegis.security/status=quarantined,app=aegis-quarantine-acceptance   2m10s

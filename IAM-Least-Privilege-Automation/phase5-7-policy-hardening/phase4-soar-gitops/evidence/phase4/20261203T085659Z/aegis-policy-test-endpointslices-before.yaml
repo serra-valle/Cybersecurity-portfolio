@@ -1,0 +1,85 @@
+apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.240.39.123
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: aegis-phase4-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: aegis-isolation-peer-5c449988b-r54xj
+      namespace: aegis-policy-test
+      uid: 59a07aba-cab6-40f5-9845-b77c9009d9fa
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-03T08:18:49Z"
+    creationTimestamp: "2026-12-03T08:18:31Z"
+    generateName: aegis-isolation-peer-
+    generation: 2
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: aegis-isolation-peer
+    name: aegis-isolation-peer-xq9fr
+    namespace: aegis-policy-test
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: aegis-isolation-peer
+      uid: e2ee63cb-87e5-4c39-9335-6656a25e3c84
+    resourceVersion: "430237"
+    uid: 2bd581cc-e8cd-4903-943d-cf2bfab84df6
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.240.39.124
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: aegis-phase4-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: aegis-isolation-target-55b6bb55c7-v9fnw
+      namespace: aegis-policy-test
+      uid: cc6f251a-b654-4efe-9678-63294dbaab71
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-03T08:18:49Z"
+    creationTimestamp: "2026-12-03T08:18:31Z"
+    generateName: aegis-isolation-target-
+    generation: 2
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: aegis-isolation-target
+    name: aegis-isolation-target-rr5vw
+    namespace: aegis-policy-test
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: aegis-isolation-target
+      uid: bc60d808-a197-4186-9824-6ea408fb737d
+    resourceVersion: "430242"
+    uid: d20b3def-288d-4999-989b-fb6ad8a02434
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""

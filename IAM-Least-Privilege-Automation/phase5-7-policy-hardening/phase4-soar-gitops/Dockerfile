@@ -1,5 +1,4 @@
-ARG PYTHON_BASE_IMAGE=python:3.12.16-alpine3.24
-FROM ${PYTHON_BASE_IMAGE}
+FROM python:3.12.16-alpine3.24@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -12,9 +11,8 @@ RUN apk upgrade --no-cache \
 
 WORKDIR /app
 
-COPY --chown=10001:10001 app/requirements.txt /app/requirements.txt
-RUN python -m pip install --no-cache-dir --upgrade "pip==26.2.0" \
-    && python -m pip install --no-cache-dir --no-compile --requirement /app/requirements.txt \
+COPY --chown=10001:10001 app/requirements.lock /app/requirements.lock
+RUN python -m pip install --no-cache-dir --no-compile --require-hashes --requirement /app/requirements.lock \
     && python -m pip check \
     && python -c "from importlib.metadata import version; v=tuple(int(x) for x in version('starlette').split('.')[:3]); assert v >= (1, 3, 1), v" \
     && python -m pip uninstall -y pip \

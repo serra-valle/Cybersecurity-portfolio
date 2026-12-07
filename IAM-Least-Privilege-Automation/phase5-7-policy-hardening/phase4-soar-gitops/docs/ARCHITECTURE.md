@@ -7,7 +7,7 @@ flowchart LR
   subgraph Runtime["Kubernetes runtime"]
     F["Falco event<br/>100501 / 100502"]
     P["Target Pod"]
-    NP["Quarantine NetworkPolicy<br/>deny ingress + egress"]
+    NP["Calico GlobalNetworkPolicy<br/>quarantine Tier; deny ingress + egress"]
     EP["Service EndpointSlice<br/>endpoint-enabled selector"]
   end
 
@@ -40,7 +40,7 @@ flowchart LR
 - Wazuh Manager runs the Active Response enqueue script and retry dispatcher.
 - The dispatcher can reach only the manager's loopback listener on port 18080. A reverse SSH tunnel initiated from Kali forwards that listener to Kali loopback port 18081.
 - Kali runs a `kubectl port-forward` to the Phase 4 SOAR Deployment in `aegis-soar-system`.
-- The SOAR Pod uses a dedicated ServiceAccount with namespace-scoped Pod `get/patch/delete` and NetworkPolicy `get` permissions in the two allowlisted workload namespaces.
+- The SOAR Pod uses a dedicated ServiceAccount with namespace-scoped Pod `get/patch` and NetworkPolicy `get` permissions in the two allowlisted workload namespaces. Pod deletion is not granted; high-risk workloads are preserved for evidence.
 - The Gatekeeper exporter uses a separate read-only ServiceAccount with `get/list` access to only the two Aegis constraint kinds.
 - The SOAR webhook accepts only signed JSON, agent `kali-aegis-lab`, rule IDs 100501/100502, and namespaces `aegis-policy-test` and `aegis-unified-policy`.
 
@@ -50,13 +50,15 @@ A Pod label does not itself block packets. The response implementation performs 
 
 1. Adds `aegis.security/status=quarantined`.
 2. Sets `aegis.security/endpoint-enabled=false`. Application Services must select `aegis.security/endpoint-enabled=true` for this label to remove the Pod from Service EndpointSlices.
-3. Relies on the verified quarantine NetworkPolicy to deny both ingress and egress.
+3. Relies on the Calico quarantine Tier and GlobalNetworkPolicy to deny both ingress and egress.
 
-The service checks that the named policy selects the quarantine label, declares both policy types, and has no ingress or egress allow rules. It refuses mutation if the operator has not explicitly attested to dataplane enforcement.
+Live direct-IP acceptance tests passed in `aegis-policy-test` and `aegis-unified-policy`. Both tests established bidirectional connectivity before quarantine and blocked ingress and egress probes after the quarantine label was applied. The unified namespace test also retained an adversarial Kubernetes NetworkPolicy selecting the quarantined target and allowing all ingress and egress. The Calico GlobalNetworkPolicy still enforced isolation.
+
+These tests validate the Calico dataplane policy in the two test namespaces. They do not establish EndpointSlice removal or prove that the SOAR application has been deployed and is enforcing the same controls through its readiness and response path. The service refuses mutation if the operator has not explicitly attested to dataplane enforcement.
 
 ## High-risk eviction
 
-Rule 100502 is configured as the immediate-eviction class in the Deployment ConfigMap. Deletion is restricted to unmanaged, explicitly labelled response-target Pods and uses a zero-second grace period. Controller-managed Pods are quarantined but preserved because their controllers may recreate a replacement Pod without the quarantine label. Rule 100501 is quarantine-only.
+Rules 100501 and 100502 are quarantine-only by default. Rule 100502 maps to Falco's built-in `Terminal shell in container` event, which can include legitimate interactive administration such as `kubectl exec`. Automatic eviction is disabled to preserve evidence and avoid destructive false positives. Both rules require the response-target labels and verified quarantine enforcement.
 
 ## GitOps boundary
 

@@ -163,7 +163,7 @@ Create a dedicated kubeconfig for ServiceAccount \`aegis-gatekeeper-audit-reader
 Install the collector dependencies and script:
 
 \`\`\`bash
-python3 -m pip install --requirement collectors/requirements.txt
+python3 -m pip install --require-hashes --no-cache-dir --requirement collectors/requirements.lock
 \`\`\`
 
 Install \`collectors/gatekeeper_audit_exporter.py\` at \`/opt/aegis-phase4/collectors/gatekeeper_audit_exporter.py\`. Create the empty environment file required by the systemd unit, then install and enable it:

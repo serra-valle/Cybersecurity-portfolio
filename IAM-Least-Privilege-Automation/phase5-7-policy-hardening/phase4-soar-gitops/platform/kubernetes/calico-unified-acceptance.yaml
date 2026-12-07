@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-unified-isolation-target
+  namespace: aegis-unified-policy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis-unified-isolation-target
+  template:
+    metadata:
+      labels:
+        app: aegis-unified-isolation-target
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+          command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aegis-unified-isolation-target
+  namespace: aegis-unified-policy
+spec:
+  selector:
+    app: aegis-unified-isolation-target
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-unified-isolation-peer
+  namespace: aegis-unified-policy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis-unified-isolation-peer
+  template:
+    metadata:
+      labels:
+        app: aegis-unified-isolation-peer
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+          command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aegis-unified-isolation-peer
+  namespace: aegis-unified-policy
+spec:
+  selector:
+    app: aegis-unified-isolation-peer
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: adversarial-allow-quarantined-target
+  namespace: aegis-unified-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: aegis-unified-isolation-target
+      aegis.security/status: quarantined
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - {}
+  egress:
+    - {}

@@ -1,0 +1,438 @@
+PHASE 4 FINAL VALIDATION
+Thu Dec  3 12:13:10 PM UTC 2026
+Python: Python 3.13.3
+
+===== INSTALL HASH-LOCKED TEST DEPENDENCIES =====
+Collecting annotated-doc==0.0.7 (from -r app/requirements-test.lock (line 7))
+  Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r app/requirements-test.lock (line 11))
+  Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r app/requirements-test.lock (line 15))
+  Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r app/requirements-test.lock (line 22))
+  Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+Requirement already satisfied: cffi==2.1.1 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 30)) (2.1.1)
+Collecting charset-normalizer==3.5.3 (from -r app/requirements-test.lock (line 132))
+  Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (238 kB)
+Collecting click==8.5.1 (from -r app/requirements-test.lock (line 306))
+  Using cached click-8.5.1-py3-none-any.whl (126 kB)
+Collecting cryptography==51.0.0 (from -r app/requirements-test.lock (line 310))
+  Using cached cryptography-51.0.0-cp311-abi3-manylinux_2_34_aarch64.whl (4.9 MB)
+Collecting durationpy==0.12 (from -r app/requirements-test.lock (line 374))
+  Using cached durationpy-0.12-py3-none-any.whl (4.4 kB)
+Collecting fastapi==0.163.1 (from -r app/requirements-test.lock (line 378))
+  Using cached fastapi-0.163.1-py3-none-any.whl (154 kB)
+Collecting google-auth==2.63.2 (from -r app/requirements-test.lock (line 382))
+  Using cached google_auth-2.63.2-py3-none-any.whl (273 kB)
+Collecting h11==0.16.0 (from -r app/requirements-test.lock (line 386))
+  Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r app/requirements-test.lock (line 392))
+  Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.28.1 (from -r app/requirements-test.lock (line 396))
+  Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+Requirement already satisfied: idna==3.20 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 400)) (3.20)
+Requirement already satisfied: kubernetes==32.0.1 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 407)) (32.0.1)
+Requirement already satisfied: oauthlib==4.0.1 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 411)) (4.0.1)
+Collecting opentelemetry-api==1.45.3 (from -r app/requirements-test.lock (line 417))
+  Using cached opentelemetry_api-1.45.3-py3-none-any.whl (60 kB)
+Requirement already satisfied: pyasn1==0.6.5 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 421)) (0.6.5)
+Requirement already satisfied: pyasn1-modules==0.4.2 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 425)) (0.4.2)
+Requirement already satisfied: pycparser==3.12 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 429)) (3.12)
+Collecting pydantic==2.11.3 (from -r app/requirements-test.lock (line 433))
+  Using cached pydantic-2.11.3-py3-none-any.whl (443 kB)
+Collecting pydantic-core==2.33.1 (from -r app/requirements-test.lock (line 439))
+  Using cached pydantic_core-2.33.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (1.9 MB)
+Requirement already satisfied: python-dateutil==4.0.0 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 540)) (4.0.0)
+Collecting pyyaml==6.0.4 (from -r app/requirements-test.lock (line 544))
+  Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (804 kB)
+Requirement already satisfied: requests==2.34.2 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 621)) (2.34.2)
+Requirement already satisfied: requests-oauthlib==2.0.0 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 627)) (2.0.0)
+Requirement already satisfied: six==1.17.0 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 631)) (1.17.0)
+Collecting starlette==1.10.0 (from -r app/requirements-test.lock (line 635))
+  Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-extensions==4.16.0 (from -r app/requirements-test.lock (line 641))
+  Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection==0.4.5 (from -r app/requirements-test.lock (line 651))
+  Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Requirement already satisfied: tzdata==2026.6 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 657)) (2026.6)
+Requirement already satisfied: urllib3==2.8.0 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 661)) (2.8.0)
+Collecting uvicorn==0.34.0 (from -r app/requirements-test.lock (line 667))
+  Using cached uvicorn-0.34.0-py3-none-any.whl (62 kB)
+Requirement already satisfied: websocket-client==1.9.2 in ./.venv-exporter/lib/python3.13/site-packages (from -r app/requirements-test.lock (line 671)) (1.9.2)
+Installing collected packages: typing-extensions, pyyaml, h11, durationpy, click, charset-normalizer, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, opentelemetry-api, httpcore, cryptography, anyio, starlette, pydantic, httpx, google-auth, fastapi
+  Attempting uninstall: pyyaml
+    Found existing installation: PyYAML 6.0.3
+    Uninstalling PyYAML-6.0.3:
+      Successfully uninstalled PyYAML-6.0.3
+  Attempting uninstall: durationpy
+    Found existing installation: durationpy 0.11
+    Uninstalling durationpy-0.11:
+      Successfully uninstalled durationpy-0.11
+  Attempting uninstall: charset-normalizer
+    Found existing installation: charset-normalizer 3.5.2
+    Uninstalling charset-normalizer-3.5.2:
+      Successfully uninstalled charset-normalizer-3.5.2
+  Attempting uninstall: certifi
+    Found existing installation: certifi 2026.10.23
+    Uninstalling certifi-2026.10.23:
+      Successfully uninstalled certifi-2026.10.23
+  Attempting uninstall: cryptography
+    Found existing installation: cryptography 50.0.2
+    Uninstalling cryptography-50.0.2:
+      Successfully uninstalled cryptography-50.0.2
+  Attempting uninstall: google-auth
+    Found existing installation: google-auth 2.62.2
+    Uninstalling google-auth-2.62.2:
+      Successfully uninstalled google-auth-2.62.2
+
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cryptography-51.0.0 durationpy-0.12 fastapi-0.163.1 google-auth-2.63.2 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 opentelemetry-api-1.45.3 pydantic-2.11.3 pydantic-core-2.33.1 pyyaml-6.0.4 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.34.0
+
+===== DEPENDENCY CONSISTENCY =====
+No broken requirements found.
+
+===== APPLICATION TESTS =====
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_excessively_future_dated_event_is_rejected (test_freshness.EventFreshnessTests.test_excessively_future_dated_event_is_rejected) ... ok
+test_invalid_event_time_is_rejected (test_freshness.EventFreshnessTests.test_invalid_event_time_is_rejected) ... ok
+test_missing_event_time_is_rejected (test_freshness.EventFreshnessTests.test_missing_event_time_is_rejected) ... ok
+test_recent_event_is_accepted (test_freshness.EventFreshnessTests.test_recent_event_is_accepted) ... ok
+test_stale_event_is_rejected (test_freshness.EventFreshnessTests.test_stale_event_is_rejected) ... ok
+test_timezone_naive_event_is_rejected (test_freshness.EventFreshnessTests.test_timezone_naive_event_is_rejected) ... ok
+test_disallowed_namespace_is_ignored (test_http_handler.HTTPHandlerTests.test_disallowed_namespace_is_ignored) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 202 Accepted"
+ok
+test_invalid_signature_returns_401 (test_http_handler.HTTPHandlerTests.test_invalid_signature_returns_401) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+{"event":"request_rejected","reason":"signature_invalid"}
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 401 Unauthorized"
+ok
+test_malformed_json_returns_422 (test_http_handler.HTTPHandlerTests.test_malformed_json_returns_422) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+{"event":"request_rejected","reason":"alert_invalid"}
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 422 Unprocessable Entity"
+ok
+test_missing_secret_returns_503 (test_http_handler.HTTPHandlerTests.test_missing_secret_returns_503) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 503 Service Unavailable"
+ok
+test_oversized_request_returns_413 (test_http_handler.HTTPHandlerTests.test_oversized_request_returns_413) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 413 Request Entity Too Large"
+ok
+test_readiness_fails_without_dataplane_attestation (test_http_handler.HTTPHandlerTests.test_readiness_fails_without_dataplane_attestation) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: GET http://testserver/readyz "HTTP/1.1 503 Service Unavailable"
+ok
+test_short_secret_returns_503 (test_http_handler.HTTPHandlerTests.test_short_secret_returns_503) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 503 Service Unavailable"
+ok
+test_stale_original_event_returns_422 (test_http_handler.HTTPHandlerTests.test_stale_original_event_returns_422) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+{"event":"request_rejected","event_id":"http-integration-event-001","reason":"event_time_invalid_or_stale"}
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 422 Unprocessable Entity"
+ok
+test_successful_alert_invokes_quarantine (test_http_handler.HTTPHandlerTests.test_successful_alert_invokes_quarantine) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+{"event":"response_completed","event_id":"http-integration-event-001","namespace":"aegis-unified-policy","pod":"aegis-http-test-pod","reason":"test_quarantine","rule_id":"100501","status":"quarantined"}
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 202 Accepted"
+ok
+test_wrong_agent_is_ignored (test_http_handler.HTTPHandlerTests.test_wrong_agent_is_ignored) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 202 Accepted"
+ok
+test_wrong_rule_is_ignored (test_http_handler.HTTPHandlerTests.test_wrong_rule_is_ignored) ... /home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/aegis_soar/main.py:41: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+/home/kepler/Cybersecurity-portfolio/IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/.venv-exporter/lib/python3.13/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  return self.router.on_event(event_type)  # ty: ignore[deprecated]
+HTTP Request: POST http://testserver/v1/alerts "HTTP/1.1 202 Accepted"
+ok
+test_missing_pod_identity_is_rejected (test_normalizer.AlertNormalizationTests.test_missing_pod_identity_is_rejected) ... ok
+test_non_json_full_log_is_rejected (test_normalizer.AlertNormalizationTests.test_non_json_full_log_is_rejected) ... ok
+test_normalizes_expected_fields (test_normalizer.AlertNormalizationTests.test_normalizes_expected_fields) ... ok
+test_controller_managed_pod_is_quarantined_not_evicted (test_response.ResponseTests.test_controller_managed_pod_is_quarantined_not_evicted) ... ok
+test_duplicate_high_risk_event_does_not_delete_pod (test_response.ResponseTests.test_duplicate_high_risk_event_does_not_delete_pod) ... ok
+test_high_risk_unmanaged_pod_is_quarantined_and_preserved (test_response.ResponseTests.test_high_risk_unmanaged_pod_is_quarantined_and_preserved) ... ok
+test_missing_dataplane_attestation_fails_closed (test_response.ResponseTests.test_missing_dataplane_attestation_fails_closed) ... ok
+test_non_default_deny_policy_fails_closed (test_response.ResponseTests.test_non_default_deny_policy_fails_closed) ... ok
+test_quarantine_disables_service_endpoint_label (test_response.ResponseTests.test_quarantine_disables_service_endpoint_label) ... ok
+test_unlabelled_pod_is_not_mutated (test_response.ResponseTests.test_unlabelled_pod_is_not_mutated) ... ok
+test_missing_headers_are_rejected (test_security.SignatureTests.test_missing_headers_are_rejected) ... ok
+test_non_ascii_timestamp_is_rejected (test_security.SignatureTests.test_non_ascii_timestamp_is_rejected) ... ok
+test_non_hex_signature_is_rejected (test_security.SignatureTests.test_non_hex_signature_is_rejected) ... ok
+test_stale_timestamp_is_rejected (test_security.SignatureTests.test_stale_timestamp_is_rejected) ... ok
+test_tampered_body_is_rejected (test_security.SignatureTests.test_tampered_body_is_rejected) ... ok
+test_valid_signature_is_accepted (test_security.SignatureTests.test_valid_signature_is_accepted) ... ok
+test_main_enqueues_valid_alert_and_reports_duplicate (test_wazuh_queue.ActiveResponseMainTests.test_main_enqueues_valid_alert_and_reports_duplicate) ... aegis_active_response enqueued rule_id=100501 event_id=f0725d78907ae780
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored event_id=f0725d78907ae780
+ok
+test_main_ignores_disallowed_agent (test_wazuh_queue.ActiveResponseMainTests.test_main_ignores_disallowed_agent) ... ok
+test_main_ignores_non_add_command (test_wazuh_queue.ActiveResponseMainTests.test_main_ignores_non_add_command) ... ok
+test_main_rejects_malformed_json (test_wazuh_queue.ActiveResponseMainTests.test_main_rejects_malformed_json) ... aegis_active_response rejected invalid JSON
+ok
+test_main_rejects_oversized_input (test_wazuh_queue.ActiveResponseMainTests.test_main_rejects_oversized_input) ... aegis_active_response rejected oversized input
+ok
+test_concurrent_duplicate_event_is_enqueued_once (test_wazuh_queue.ActiveResponseQueueTests.test_concurrent_duplicate_event_is_enqueued_once) ... aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+aegis_active_response duplicate_ignored
+ok
+test_event_filename_contains_timestamp_and_digest (test_wazuh_queue.ActiveResponseQueueTests.test_event_filename_contains_timestamp_and_digest) ... ok
+test_dead_letter_failure_does_not_block_later_event (test_wazuh_queue.DispatcherIsolationTests.test_dead_letter_failure_does_not_block_later_event) ... ok
+test_failed_event_does_not_block_later_event (test_wazuh_queue.DispatcherIsolationTests.test_failed_event_does_not_block_later_event) ... ok
+test_future_event_is_dead_lettered (test_wazuh_queue.DispatcherIsolationTests.test_future_event_is_dead_lettered) ... ok
+test_missing_timestamp_is_dead_lettered (test_wazuh_queue.DispatcherIsolationTests.test_missing_timestamp_is_dead_lettered) ... ok
+test_permanent_http_error_dead_letters_event (test_wazuh_queue.DispatcherIsolationTests.test_permanent_http_error_dead_letters_event) ... ok
+test_retry_limit_moves_event_to_dead_letter (test_wazuh_queue.DispatcherIsolationTests.test_retry_limit_moves_event_to_dead_letter) ... ok
+test_short_hmac_secret_prevents_delivery (test_wazuh_queue.DispatcherIsolationTests.test_short_hmac_secret_prevents_delivery) ... ok
+test_stale_event_is_dead_lettered_without_http_request (test_wazuh_queue.DispatcherIsolationTests.test_stale_event_is_dead_lettered_without_http_request) ... ok
+test_successful_delivery_removes_event_and_retry_state (test_wazuh_queue.DispatcherIsolationTests.test_successful_delivery_removes_event_and_retry_state) ... ok
+test_transient_failure_retries_and_then_succeeds (test_wazuh_queue.DispatcherIsolationTests.test_transient_failure_retries_and_then_succeeds) ... ok
+test_unexpected_event_exception_does_not_block_later_event (test_wazuh_queue.DispatcherIsolationTests.test_unexpected_event_exception_does_not_block_later_event) ... ok
+test_failed_event_does_not_block_later_event (test_wazuh_queue.DispatcherQueueTests.test_failed_event_does_not_block_later_event) ... ok
+test_future_event_is_dead_lettered (test_wazuh_queue.DispatcherQueueTests.test_future_event_is_dead_lettered) ... ok
+test_missing_timestamp_is_dead_lettered (test_wazuh_queue.DispatcherQueueTests.test_missing_timestamp_is_dead_lettered) ... ok
+test_permanent_http_error_dead_letters_event (test_wazuh_queue.DispatcherQueueTests.test_permanent_http_error_dead_letters_event) ... ok
+test_retry_limit_moves_event_to_dead_letter (test_wazuh_queue.DispatcherQueueTests.test_retry_limit_moves_event_to_dead_letter) ... ok
+test_short_hmac_secret_prevents_delivery (test_wazuh_queue.DispatcherQueueTests.test_short_hmac_secret_prevents_delivery) ... ok
+test_stale_event_is_dead_lettered_without_http_request (test_wazuh_queue.DispatcherQueueTests.test_stale_event_is_dead_lettered_without_http_request) ... ok
+test_successful_delivery_removes_event_and_retry_state (test_wazuh_queue.DispatcherQueueTests.test_successful_delivery_removes_event_and_retry_state) ... ok
+test_transient_failure_retries_and_then_succeeds (test_wazuh_queue.DispatcherQueueTests.test_transient_failure_retries_and_then_succeeds) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 9.722s
+
+OK
+aegis_dispatch event_processing_error event_file=001_first.json error=ValueError
+aegis_dispatch dead_letter_error event_file=001_first.json error=OSError
+aegis_dispatch retry_scheduled event_file=20261202T100000.000000Z_first.json attempt=1/5 reason=http_503
+aegis_dispatch delivered event_file=20261202T100001.000000Z_second.json status=202
+aegis_dispatch dead_letter event_file=future-1.json reason=future_event_timestamp
+aegis_dispatch dead_letter event_file=missing-time.json reason=missing_event_timestamp
+aegis_dispatch dead_letter event_file=permanent-1.json reason=http_401
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=1/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=2/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=3/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=4/5 reason=http_503
+aegis_dispatch dead_letter event_file=retry-limit-1.json reason=retry_limit:http_503
+aegis_dispatch secret_missing_or_too_short
+aegis_dispatch dead_letter event_file=stale-1.json reason=stale_event
+aegis_dispatch delivered event_file=success-1.json status=202
+aegis_dispatch retry_scheduled event_file=retry-1.json attempt=1/5 reason=http_503
+aegis_dispatch delivered event_file=retry-1.json status=202
+aegis_dispatch event_processing_error event_file=001_first.json error=OSError
+aegis_dispatch retry_scheduled event_file=20261202T100000.000000Z_first.json attempt=1/5 reason=http_503
+aegis_dispatch delivered event_file=20261202T100001.000000Z_second.json status=202
+aegis_dispatch dead_letter event_file=future-1.json reason=future_event_timestamp
+aegis_dispatch dead_letter event_file=missing-time.json reason=missing_event_timestamp
+aegis_dispatch dead_letter event_file=permanent-1.json reason=http_401
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=1/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=2/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=3/5 reason=http_503
+aegis_dispatch retry_scheduled event_file=retry-limit-1.json attempt=4/5 reason=http_503
+aegis_dispatch dead_letter event_file=retry-limit-1.json reason=retry_limit:http_503
+aegis_dispatch secret_missing_or_too_short
+aegis_dispatch dead_letter event_file=stale-1.json reason=stale_event
+aegis_dispatch delivered event_file=success-1.json status=202
+aegis_dispatch retry_scheduled event_file=retry-1.json attempt=1/5 reason=http_503
+aegis_dispatch delivered event_file=retry-1.json status=202
+
+===== COLLECTOR TESTS =====
+test_active_violation_is_not_replayed_after_restart (test_normalizer.GatekeeperAuditCheckpointTests.test_active_violation_is_not_replayed_after_restart) ... ok
+test_api_failure_does_not_mark_previous_violations_resolved (test_normalizer.GatekeeperAuditCheckpointTests.test_api_failure_does_not_mark_previous_violations_resolved) ... constraint_list_failed kind=K8sAegisContainerSecurity error=RuntimeError
+ok
+test_audit_without_timestamp_does_not_resolve_previous_state (test_normalizer.GatekeeperAuditCheckpointTests.test_audit_without_timestamp_does_not_resolve_previous_state) ... constraint_audit_incomplete kind=K8sAegisContainerSecurity constraint=aegis-unified-container-security reason=audit_not_completed
+ok
+test_checkpoint_is_private_and_reloadable (test_normalizer.GatekeeperAuditCheckpointTests.test_checkpoint_is_private_and_reloadable) ... ok
+test_corrupt_checkpoint_fails_closed (test_normalizer.GatekeeperAuditCheckpointTests.test_corrupt_checkpoint_fails_closed) ... ok
+test_disappearing_violation_emits_resolution_and_reappearance_is_new (test_normalizer.GatekeeperAuditCheckpointTests.test_disappearing_violation_emits_resolution_and_reappearance_is_new) ... ok
+test_incomplete_violation_does_not_resolve_previous_state (test_normalizer.GatekeeperAuditCheckpointTests.test_incomplete_violation_does_not_resolve_previous_state) ... constraint_audit_incomplete kind=K8sAegisContainerSecurity constraint=aegis-unified-container-security reason=violation_record_incomplete
+ok
+test_malformed_api_response_does_not_mark_violations_resolved (test_normalizer.GatekeeperAuditCheckpointTests.test_malformed_api_response_does_not_mark_violations_resolved) ... constraint_list_invalid_response kind=K8sAegisContainerSecurity
+ok
+test_truncated_snapshot_never_resolves_omitted_violation (test_normalizer.GatekeeperAuditCheckpointTests.test_truncated_snapshot_never_resolves_omitted_violation) ... constraint_audit_incomplete kind=K8sAegisContainerSecurity constraint=aegis-unified-container-security reason=violations_truncated
+ok
+test_container_security_violation_is_normalized (test_normalizer.GatekeeperAuditNormalizationTests.test_container_security_violation_is_normalized) ... ok
+test_image_integrity_violation_is_normalized (test_normalizer.GatekeeperAuditNormalizationTests.test_image_integrity_violation_is_normalized) ... ok
+test_incomplete_violation_is_ignored_by_normalizer (test_normalizer.GatekeeperAuditNormalizationTests.test_incomplete_violation_is_ignored_by_normalizer) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
+
+===== PYTHON SOURCE COMPILATION =====
+
+FINAL_VALIDATION_RESULT=PASS

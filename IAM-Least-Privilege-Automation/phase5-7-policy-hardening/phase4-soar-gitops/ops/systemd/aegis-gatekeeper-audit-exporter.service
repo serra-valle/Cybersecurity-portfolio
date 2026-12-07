@@ -15,5 +15,29 @@ ExecStart=/usr/bin/python3 /opt/aegis-phase4/collectors/gatekeeper_audit_exporte
 Restart=always
 RestartSec=10
 
+# Service hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectClock=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ProtectProc=invisible
+ProcSubset=pid
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/aegis-gatekeeper-exporter
+ReadWritePaths=/var/lib/aegis-gatekeeper-exporter
+ReadWritePaths=/var/log/aegis
+
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,384 @@
+PHASE 4 ACCEPTANCE RECONCILIATION
+UTC: 2026-12-03T09:12:47Z
+
+===== GIT IDENTITY =====
+/home/kepler/Cybersecurity-portfolio
+aegis-phase4-remediation-20261202
+51f143bba4ef58180b6239d35f4c7906d5ede127
+Record Gatekeeper audit hardening validation
+
+===== WORKTREE STATUS =====
+ M Dockerfile
+ M app/aegis_soar/config.py
+ M app/aegis_soar/main.py
+ M app/aegis_soar/response.py
+ M app/tests/test_response.py
+ M docs/ARCHITECTURE.md
+ M docs/PHASE4_SUBMISSION_REPORT.md
+ M platform/kubernetes/soar-deployment.yaml
+ M platform/kubernetes/soar-rbac.yaml
+ M wazuh/active-response/aegis-soar-active-response.py
+ M wazuh/active-response/aegis-soar-dispatcher.py
+ M wazuh/systemd/aegis-soar-dispatcher.service
+?? ../../../.github/workflows/phase4-security-ci.yml
+?? .github/
+?? None:
+?? README.md.pre-remediation-20261203T081451Z
+?? app/aegis_soar/__pycache__/
+?? app/aegis_soar/freshness.py
+?? app/requirements-test.lock
+?? app/requirements-test.txt
+?? app/requirements.lock
+?? app/tests/__pycache__/
+?? app/tests/test_freshness.py
+?? app/tests/test_http_handler.py
+?? app/tests/test_wazuh_queue.py
+?? cluster/
+?? collectors/__pycache__/
+?? collectors/requirements.lock
+?? collectors/tests/__pycache__/
+?? docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z
+?? docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z
+?? docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z
+?? evidence/
+?? platform/calico/
+?? platform/kubernetes/calico-acceptance-workloads.yaml
+?? platform/kubernetes/calico-unified-acceptance.yaml
+?? platform/kubernetes/calico-unified-acceptance.yaml.pre-readonly-rootfs
+?? scripts/
+?? wazuh/.pre-queue-remediation-20261202T165246Z/
+?? wazuh/active-response/__pycache__/
+?? "../../../olation' "
+
+===== CHANGE SUMMARY =====
+ .../phase4-soar-gitops/Dockerfile                  |   8 +-
+ .../phase4-soar-gitops/app/aegis_soar/config.py    |   8 +-
+ .../phase4-soar-gitops/app/aegis_soar/main.py      |  18 ++
+ .../phase4-soar-gitops/app/aegis_soar/response.py  |  31 +---
+ .../phase4-soar-gitops/app/tests/test_response.py  |  18 +-
+ .../phase4-soar-gitops/docs/ARCHITECTURE.md        |  12 +-
+ .../docs/PHASE4_SUBMISSION_REPORT.md               |  48 +++--
+ .../platform/kubernetes/soar-deployment.yaml       |   2 +-
+ .../platform/kubernetes/soar-rbac.yaml             |   4 +-
+ .../active-response/aegis-soar-active-response.py  | 100 ++++++++--
+ .../wazuh/active-response/aegis-soar-dispatcher.py | 203 +++++++++++++++++----
+ .../wazuh/systemd/aegis-soar-dispatcher.service    |  23 +++
+ 12 files changed, 364 insertions(+), 111 deletions(-)
+
+===== DIFF VALIDATION =====
+
+===== PHASE 4 STATUS DOCUMENTS =====
+./docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z
+./docs/DELIVERY_STATUS.md
+./docs/PHASE4_SUBMISSION_REPORT.md
+./docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z
+./docs/ACCEPTANCE_MATRIX.md
+
+===== CI WORKFLOW REFERENCES =====
+.github/workflows/phase4-security-ci.yml:4:  push:
+.github/workflows/phase4-security-ci.yml:6:      - main
+.github/workflows/phase4-security-ci.yml:8:  pull_request:
+.github/workflows/phase4-security-ci.yml:10:      - main
+.github/workflows/phase4-security-ci.yml:28:        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+.github/workflows/phase4-security-ci.yml:33:        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+
+===== SYSTEMD HARDENING =====
+
+===== SOAR NETWORK POLICY =====
+
+===== TEST WORKLOAD AND SERVICE MANIFESTS =====
+
+===== PHASE 4 EVIDENCE INVENTORY =====
+evidence/phase4/20261203T080614Z/01-calico-adversarial-isolation.txt 2345 bytes
+evidence/phase4/20261203T080614Z/SHA256SUMS 135 bytes
+evidence/phase4/20261203T081933Z/calico-isolation-acceptance.txt 6403 bytes
+evidence/phase4/20261203T081933Z/SHA256SUMS 131 bytes
+evidence/phase4/20261203T082107Z/calico-isolation-acceptance.txt 6374 bytes
+evidence/phase4/20261203T082107Z/SHA256SUMS 131 bytes
+evidence/phase4/20261203T082735Z/calico-direct-ip-acceptance.txt 7838 bytes
+evidence/phase4/20261203T082735Z/SHA256SUMS 131 bytes
+evidence/phase4/20261203T083014Z/calico-direct-ip-acceptance.txt 7820 bytes
+evidence/phase4/20261203T083014Z/SHA256SUMS 131 bytes
+evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt 7255 bytes
+evidence/phase4/20261203T083723Z/SHA256SUMS 131 bytes
+evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt 3829 bytes
+evidence/phase4/20261203T084844Z/unified-quarantine-acceptance.txt.sha256 133 bytes
+evidence/phase4/20261203T085659Z/aegis-policy-test-endpointslices-before.yaml 2412 bytes
+evidence/phase4/20261203T085659Z/aegis-policy-test-pods-before.yaml 17329 bytes
+evidence/phase4/20261203T085659Z/aegis-policy-test-services-before.yaml 1931 bytes
+evidence/phase4/20261203T085659Z/aegis-unified-policy-endpointslices-before.yaml 2504 bytes
+evidence/phase4/20261203T085659Z/aegis-unified-policy-pods-before.yaml 9392 bytes
+evidence/phase4/20261203T085659Z/aegis-unified-policy-services-before.yaml 2007 bytes
+evidence/phase4/20261203T091247Z/acceptance-reconciliation.txt 3541 bytes
+
+===== DOCKERFILE =====
+FROM python:3.12.16-alpine3.24@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Refresh the pinned Alpine base and retain CA roots for Kubernetes API TLS.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates
+
+WORKDIR /app
+
+COPY --chown=10001:10001 app/requirements.lock /app/requirements.lock
+RUN python -m pip install --no-cache-dir --no-compile --require-hashes --requirement /app/requirements.lock \
+    && python -m pip check \
+    && python -c "from importlib.metadata import version; v=tuple(int(x) for x in version('starlette').split('.')[:3]); assert v >= (1, 3, 1), v" \
+    && python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.12 \
+    && python -c "import importlib.util; assert importlib.util.find_spec('pip') is None"
+
+COPY --chown=10001:10001 app/aegis_soar /app/aegis_soar
+
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="Aegis SOAR" \
+      org.opencontainers.image.description="Authenticated Kubernetes security response service" \
+      org.opencontainers.image.source="https://github.com/serra-valle/Cybersecurity-portfolio" \
+      org.opencontainers.image.revision="${VCS_REF}"
+
+USER 10001:10001
+EXPOSE 8080
+STOPSIGNAL SIGTERM
+
+CMD ["uvicorn", "aegis_soar.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1"]
+
+===== SYSTEMD UNIT FILES =====
+./ops/systemd/aegis-soar-reverse-tunnel.service
+./ops/systemd/aegis-gatekeeper-audit-exporter.service
+./ops/systemd/aegis-soar-port-forward.service
+./wazuh/systemd/aegis-soar-dispatcher.service
+
+===== REPORT ACCEPTANCE REFERENCES =====
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:11:I prepared the Phase 4 implementation package for automated Kubernetes response, Gatekeeper audit telemetry and declarative policy delivery. The package now includes the SOAR webhook, Kubernetes response controls, Wazuh Active Response integration files, Gatekeeper audit exporter, Falco rule source, unified PSS and Gatekeeper policy fixtures, CI validation and deployment documentation.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:13:The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I have not deployed the Phase 4 package into the target lab or run the end-to-end Wazuh-to-SOAR-to-Kubernetes containment path. I am keeping those items separate from the verified CI results rather than presenting them as completed.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:22:- A request-size limit and strict agent, Wazuh rule ID and namespace allowlists.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:26:- A separate endpoint-eligibility label so Services configured with the required selector can remove quarantined Pods from their EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:27:- Quarantine-only response for rules 100501 and 100502. Automatic deletion is disabled to preserve evidence and prevent destructive responses to legitimate shell activity.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:33:### 2.2 Wazuh Active Response delivery
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:35:I added a Wazuh Active Response script that accepts only the configured agent and rules 100501/100502, then writes the alert to a durable local spool. A separate dispatcher retries delivery and signs the request with the shared HMAC key.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:39:The Active Response and dispatcher files are source-controlled. They have not been installed or executed on the live Wazuh Manager.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:41:### 2.3 Gatekeeper audit telemetry
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:48:The exporter reads persisted Gatekeeper constraint violations, normalizes them to JSONL, and emits resolution records when a previously observed violation disappears. Wazuh localfile collection and custom rules 100503/100504 are included.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:50:The exporter normalization tests passed. Live Gatekeeper polling, Wazuh agent ingestion and manager alert generation remain outstanding.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:54:I added a Phase 4 Falco rule source and a ConfigMap generator. The write rule retains the existing Aegis rule identity and extends its scope to the Phase 4 response-target workload. The built-in Falco `Terminal shell in container` rule remains the event source for rule 100502.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:56:I also added declarative Kubernetes namespaces, RBAC, quarantine NetworkPolicies, the SOAR Deployment and the unified Gatekeeper constraints. The existing Phase 2 ConstraintTemplates remain the canonical templates and are reused without changing the older project directory.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:60:### 2.5 Unified PSS and Gatekeeper controls
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:62:I defined `aegis-unified-policy` with native Pod Security Admission `restricted:v1.33` and both Aegis Gatekeeper constraints.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:68:| Secure non-root Pod, read-only root filesystem and digest-pinned image | Admitted by PSS and Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:70:| PSS-compatible Pod with writable root filesystem | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:71:| PSS-compatible Pod with tag-only image | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:89:The image includes a BuildKit SBOM and a Sigstore-signed provenance attestation. The attestation was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and the [Rekor transparency log](https://search.sigstore.dev?logIndex=3949778857). The immutable digest is pinned in the Kubernetes Deployment manifest.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:105:Both architecture smoke tests passed with the service running as UID/GID 10001, a read-only root filesystem, all capabilities dropped and no-new-privileges. Trivy 0.76.2 reported zero vulnerability, misconfiguration and secret findings on AMD64 and ARM64. The full reports are retained as [artifact 14352298031](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343/artifacts/14352298031). Signed provenance was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68736375), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3950054994).
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:107:The first consolidated push attempt, [run 44136227347](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44136227347), did not pass because the ARM64 health endpoint failed to respond within the original 30-second smoke-test window. That run stopped before Trivy scanning and provenance attestation. I increased the startup deadline to 120 seconds and added container state, exit-code, log and health-response capture for future failures. The subsequent run passed on both architectures. This is consistent with startup-time sensitivity under emulation; I did not treat the first timeout as proof of an application defect.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:117:| SOAR and Gatekeeper exporter Python unit tests | 19 passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:119:| Wazuh XML configuration parsing | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:124:| Kubernetes 1.33.12 and Gatekeeper 3.23.1 admission matrix | All four expected outcomes passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:136:1. Provision the same high-entropy HMAC secret on Wazuh Manager and as the Kubernetes Secret. Keep it outside Git and transfer it securely.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:137:2. Validate the target Phase 4 cluster context, Kubernetes v1.37.0 / Calico 3.33.0 compatibility, and the restricted:v1.33 PSS label before applying manifests.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:139:4. Prove Calico blocks both ingress and egress to quarantined Pods.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:140:5. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:141:6. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:142:7. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:147:The SOAR dataplane-attestation setting must remain false until the ingress, egress and EndpointSlice checks are complete.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-live-isolation-20261203T085239Z:155:**Current conclusion:** the Phase 4 source package, CI admission suite and immutable SOAR image supply chain are validated. The image digest is pinned but not deployed. Live deployment, network containment, Wazuh integration and runtime evidence are still required before I can report full operational acceptance.
+docs/DELIVERY_STATUS.md:13:| Kubernetes quarantine and immediate unmanaged-Pod eviction | Implemented in branch | Mocked API tests passed in CI | Not tested against target cluster |
+docs/DELIVERY_STATUS.md:14:| Default-deny NetworkPolicies and namespace-scoped RBAC | Manifests authored | Kustomize build passed in CI | Calico enforcement not attested |
+docs/DELIVERY_STATUS.md:15:| Wazuh Active Response and durable retry queue | Scripts and config fragments authored | Python compile check passed in CI | Not installed or executed |
+docs/DELIVERY_STATUS.md:16:| Gatekeeper audit exporter | Read-only exporter with atomic checkpoint, completed-audit validation, truncation detection and transition handling | 12 collector tests passed in CI run 44142985557 | Not connected to live Gatekeeper API |
+docs/DELIVERY_STATUS.md:17:| Wazuh Gatekeeper rules 100503/100504 | XML source authored | XML parse check passed in CI | Not installed or verified |
+docs/DELIVERY_STATUS.md:19:| PSS + Gatekeeper unified namespace | Namespace, constraints and test fixtures authored | Full admission matrix passed in CI | Not applied to target cluster |
+docs/DELIVERY_STATUS.md:31:- Python validation: 19 unit tests, Python compilation of application/collector/Active Response scripts, and XML parsing of the Wazuh configuration fragments.
+docs/DELIVERY_STATUS.md:35:- Disposable Kubernetes 1.33.12 / Gatekeeper 3.23.1 admission matrix: secure positive Pod admitted; privileged Pod rejected by restricted PSS; writable-root-filesystem and tag-only-image Pods rejected by Gatekeeper.
+docs/DELIVERY_STATUS.md:47:All three workflow jobs passed: Python/OPA/Falco validation, the unified PSS/Gatekeeper admission matrix, and the multi-architecture image pipeline. The image pipeline:
+docs/DELIVERY_STATUS.md:53:- Attached the BuildKit SBOM and created a Sigstore-signed provenance attestation. The attestation was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and the [Rekor transparency log](https://search.sigstore.dev?logIndex=3949778857).
+docs/DELIVERY_STATUS.md:65:All three push-run jobs passed, and the Phase 4 pull-request and policy-regression runs also passed. The new image was built for AMD64 and ARM64. Both runtime smoke tests passed under UID/GID 10001, read-only root filesystem, all capabilities dropped and no-new-privileges. Trivy 0.76.2 reported zero vulnerability, misconfiguration and secret findings on both architectures. The full JSON reports are retained as [artifact 14352298031](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343/artifacts/14352298031). Signed provenance was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68736375), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3950054994).
+docs/DELIVERY_STATUS.md:67:The initial consolidated push attempt, [run 44136227347](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44136227347), stopped because ARM64 `/healthz` did not respond within the original 30-second window. It stopped before scanning and attestation. I increased the smoke-test startup deadline to 120 seconds and added container-state, exit-code, log and response capture on failure. The subsequent consolidated-head run passed on both architectures. This indicates the first failure was consistent with startup-time sensitivity under emulation; it did not establish a confirmed application defect.
+docs/DELIVERY_STATUS.md:71:### Gatekeeper exporter hardening and current-head validation
+docs/DELIVERY_STATUS.md:78:All three push-run jobs passed. Source validation passed 16 SOAR unit tests, 12 Gatekeeper exporter tests, OPA 0.62.1 regression 10/10, Falco 0.45.0 rule validation, Wazuh XML parsing and both Kustomize builds. The disposable Kubernetes 1.33.12 / Gatekeeper 3.23.1 admission matrix also passed.
+docs/DELIVERY_STATUS.md:80:The image pipeline built AMD64 and ARM64 images. Both hardened runtime smoke tests passed. Trivy generated full per-architecture reports, the configured vulnerability gate passed, and signed provenance was published. The reports are retained as [artifact 14355492115](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44142985557/artifacts/14355492115), and the [GitHub provenance attestation](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68748948) was uploaded to GitHub, GHCR and Rekor.
+docs/DELIVERY_STATUS.md:88:1. The HMAC secret has not been provisioned on Wazuh Manager or in Kubernetes. The same high-entropy key must be transferred securely and kept outside Git.
+docs/DELIVERY_STATUS.md:90:3. Calico ingress and egress denial have not been demonstrated. `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED` therefore remains false.
+docs/DELIVERY_STATUS.md:91:4. The endpoint-selector contract has not been verified against application Services and EndpointSlices.
+docs/DELIVERY_STATUS.md:92:5. Wazuh Active Response, durable delivery, Gatekeeper JSONL ingestion, and rules 100503/100504 have not been run end to end.
+docs/DELIVERY_STATUS.md:101:No fabricated containment logs, synthetic Wazuh alerts, invented Falco events, or unverified screenshots are included. The Phase 3 observations are cited only as historical Phase 3 evidence and are not presented as Phase 4 acceptance.
+docs/IMAGE_SECURITY_REVIEW.md:12:I approved this immutable image artifact for use in the Phase 4 Kubernetes manifest after both architecture builds, runtime smoke tests, full Trivy scans and provenance attestation passed.
+docs/IMAGE_SECURITY_REVIEW.md:86:The Buildx build generated and attached an SBOM and BuildKit provenance. The workflow then created a Sigstore-signed provenance attestation for the exact image digest.
+docs/IMAGE_SECURITY_REVIEW.md:88:- [GitHub attestation](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154)
+docs/IMAGE_SECURITY_REVIEW.md:90:- GHCR attestation subject: `ghcr.io/serra-valle/aegis-soar@sha256:7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`
+docs/IMAGE_SECURITY_REVIEW.md:92:The attestation identifies source commit `d262829cf0df0d9974b024edd9fd2699897035ed` and the Phase 4 workflow. The image digest, not the mutable commit tag, is the deployment reference.
+docs/IMAGE_SECURITY_REVIEW.md:97:- The HMAC secret has not been provisioned in Kubernetes or on Wazuh Manager.
+docs/IMAGE_SECURITY_REVIEW.md:98:- No Wazuh Active Response event has reached the SOAR service.
+docs/IMAGE_SECURITY_REVIEW.md:99:- Calico ingress and egress isolation and EndpointSlice removal have not been demonstrated.
+docs/IMAGE_SECURITY_REVIEW.md:104:A clean image scan and successful container smoke test do not substitute for these operational acceptance tests. The image artifact is approved; Phase 4 operational acceptance remains open.
+docs/PHASE4_SUBMISSION_REPORT.md:11:I prepared the Phase 4 implementation package for automated Kubernetes response, Gatekeeper audit telemetry and declarative policy delivery. The package now includes the SOAR webhook, Kubernetes response controls, Wazuh Active Response integration files, Gatekeeper audit exporter, Falco rule source, unified PSS and Gatekeeper policy fixtures, CI validation and deployment documentation.
+docs/PHASE4_SUBMISSION_REPORT.md:13:The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I have not deployed the Phase 4 package into the target lab or run the end-to-end Wazuh-to-SOAR-to-Kubernetes containment path. I am keeping those items separate from the verified CI results rather than presenting them as completed.
+docs/PHASE4_SUBMISSION_REPORT.md:22:- A request-size limit and strict agent, Wazuh rule ID and namespace allowlists.
+docs/PHASE4_SUBMISSION_REPORT.md:26:- A separate endpoint-eligibility label so Services configured with the required selector can remove quarantined Pods from their EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md:27:- Quarantine-only response for rules 100501 and 100502. Automatic deletion is disabled to preserve evidence and prevent destructive responses to legitimate shell activity.
+docs/PHASE4_SUBMISSION_REPORT.md:31:The service fails closed while dataplane enforcement is not explicitly attested. Its precondition checks the named Kubernetes NetworkPolicy configuration; the live Calico Tier and GlobalNetworkPolicy provide the separate ingress and egress enforcement layer. The deployment configuration currently leaves `AEGIS_NETWORK_POLICY_ENFORCEMENT_CONFIRMED=false`.
+docs/PHASE4_SUBMISSION_REPORT.md:33:### 2.2 Wazuh Active Response delivery
+docs/PHASE4_SUBMISSION_REPORT.md:35:I added a Wazuh Active Response script that accepts only the configured agent and rules 100501/100502, then writes the alert to a durable local spool. A separate dispatcher retries delivery and signs the request with the shared HMAC key.
+docs/PHASE4_SUBMISSION_REPORT.md:39:The Active Response and dispatcher files are source-controlled. They have not been installed or executed on the live Wazuh Manager.
+docs/PHASE4_SUBMISSION_REPORT.md:41:### 2.3 Gatekeeper audit telemetry
+docs/PHASE4_SUBMISSION_REPORT.md:48:The exporter reads persisted Gatekeeper constraint violations, normalizes them to JSONL, and emits resolution records when a previously observed violation disappears. Wazuh localfile collection and custom rules 100503/100504 are included.
+docs/PHASE4_SUBMISSION_REPORT.md:50:The exporter normalization tests passed. Live Gatekeeper polling, Wazuh agent ingestion and manager alert generation remain outstanding.
+docs/PHASE4_SUBMISSION_REPORT.md:54:I added a Phase 4 Falco rule source and a ConfigMap generator. The write rule retains the existing Aegis rule identity and extends its scope to the Phase 4 response-target workload. The built-in Falco `Terminal shell in container` rule remains the event source for rule 100502.
+docs/PHASE4_SUBMISSION_REPORT.md:56:I also added declarative Kubernetes namespaces, RBAC, quarantine NetworkPolicies, the SOAR Deployment and the unified Gatekeeper constraints. The existing Phase 2 ConstraintTemplates remain the canonical templates and are reused without changing the older project directory.
+docs/PHASE4_SUBMISSION_REPORT.md:60:### 2.5 Unified PSS and Gatekeeper controls
+docs/PHASE4_SUBMISSION_REPORT.md:62:I defined `aegis-unified-policy` with native Pod Security Admission `restricted:v1.33` and both Aegis Gatekeeper constraints.
+docs/PHASE4_SUBMISSION_REPORT.md:68:| Secure non-root Pod, read-only root filesystem and digest-pinned image | Admitted by PSS and Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md:70:| PSS-compatible Pod with writable root filesystem | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md:71:| PSS-compatible Pod with tag-only image | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md:89:The image includes a BuildKit SBOM and a Sigstore-signed provenance attestation. The attestation was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and the [Rekor transparency log](https://search.sigstore.dev?logIndex=3949778857). The immutable digest is pinned in the Kubernetes Deployment manifest.
+docs/PHASE4_SUBMISSION_REPORT.md:105:Both architecture smoke tests passed with the service running as UID/GID 10001, a read-only root filesystem, all capabilities dropped and no-new-privileges. Trivy 0.76.2 reported zero vulnerability, misconfiguration and secret findings on AMD64 and ARM64. The full reports are retained as [artifact 14352298031](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343/artifacts/14352298031). Signed provenance was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68736375), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3950054994).
+docs/PHASE4_SUBMISSION_REPORT.md:107:The first consolidated push attempt, [run 44136227347](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44136227347), did not pass because the ARM64 health endpoint failed to respond within the original 30-second smoke-test window. That run stopped before Trivy scanning and provenance attestation. I increased the startup deadline to 120 seconds and added container state, exit-code, log and health-response capture for future failures. The subsequent run passed on both architectures. This is consistent with startup-time sensitivity under emulation; I did not treat the first timeout as proof of an application defect.
+docs/PHASE4_SUBMISSION_REPORT.md:117:| SOAR and Gatekeeper exporter Python unit tests | 19 passed |
+docs/PHASE4_SUBMISSION_REPORT.md:119:| Wazuh XML configuration parsing | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md:124:| Kubernetes 1.33.12 and Gatekeeper 3.23.1 admission matrix | All four expected outcomes passed |
+docs/PHASE4_SUBMISSION_REPORT.md:130:The consolidated-head run validates the application, policy, manifests and image pipeline at commit `3c40483b2714c09e74405662f983eecb1e4a596b`. The additional image digest from that run is independently verified, while the SOAR Deployment manifest continues to pin the previously verified digest `7cfb86923d5110aeec3241641fee94eef9324a7bfeaaa751d50fb6f4f856f0dc`. These CI results are separate from the live Calico network-isolation acceptance tests recorded in Section 4.
+docs/PHASE4_SUBMISSION_REPORT.md:136:1. Provision the same high-entropy HMAC secret on Wazuh Manager and as the Kubernetes Secret. Keep it outside Git and transfer it securely.
+docs/PHASE4_SUBMISSION_REPORT.md:137:2. Validate the target Phase 4 cluster context, Kubernetes v1.37.0 / Calico 3.33.0 compatibility, and the restricted:v1.33 PSS label before applying manifests.
+docs/PHASE4_SUBMISSION_REPORT.md:139:4. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md:140:5. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
+docs/PHASE4_SUBMISSION_REPORT.md:141:6. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
+docs/PHASE4_SUBMISSION_REPORT.md:146:Calico ingress and egress isolation has now passed live acceptance testing in both allowlisted namespaces. EndpointSlice behavior remains unverified. The SOAR dataplane-attestation setting must remain false until the complete set of required enforcement checks has been performed and verified through the SOAR deployment path.
+docs/PHASE4_SUBMISSION_REPORT.md:150:On 3 December 2026, I validated the Calico quarantine policy against live workloads in both allowlisted namespaces.
+docs/PHASE4_SUBMISSION_REPORT.md:157:The tests used direct Pod IPs for the connectivity probes. This avoids relying on Service DNS resolution for the isolation result. In the unified namespace, both workloads remained Running and Ready after quarantine. The Calico `aegis-quarantine` Tier and `aegis-quarantine-isolation` GlobalNetworkPolicy were present. The GlobalNetworkPolicy applies explicit ingress and egress Deny actions to Pods carrying `aegis.security/status=quarantined` in the two allowlisted namespaces.
+docs/PHASE4_SUBMISSION_REPORT.md:161:- `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt`
+docs/PHASE4_SUBMISSION_REPORT.md:167:These tests establish live Calico ingress and egress isolation in the two tested namespaces, including resistance to an overlapping Kubernetes NetworkPolicy that allows all traffic. They do not establish EndpointSlice removal, SOAR-driven quarantine, Wazuh-to-SOAR delivery, or complete end-to-end containment.
+docs/PHASE4_SUBMISSION_REPORT.md:175:**Current conclusion:** the Phase 4 source package, CI admission suite and immutable SOAR image supply chain are validated. Live Calico quarantine isolation has also passed direct-IP acceptance tests in `aegis-policy-test` and `aegis-unified-policy`, including an adversarial allow-policy scenario. The SOAR Deployment is not yet rolled out, EndpointSlice behavior remains unverified, and Wazuh integration and end-to-end containment have not been demonstrated. The image digest is pinned but not deployed. Phase 4 therefore remains implementation-complete with operational acceptance pending.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:8:    F["Falco event<br/>100501 / 100502"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:11:    EP["Service EndpointSlice<br/>endpoint-enabled selector"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:14:  subgraph Wazuh["Wazuh Manager"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:15:    AR["Active Response<br/>rules 100501 / 100502"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:18:    R["Gatekeeper rules<br/>100503 / 100504"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:25:    G["Gatekeeper audit exporter"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:26:    J["gatekeeper-audit.jsonl"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:27:    A["Wazuh agent JSON collection"]
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:40:- Wazuh Manager runs the Active Response enqueue script and retry dispatcher.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:44:- The Gatekeeper exporter uses a separate read-only ServiceAccount with `get/list` access to only the two Aegis constraint kinds.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:45:- The SOAR webhook accepts only signed JSON, agent `kali-aegis-lab`, rule IDs 100501/100502, and namespaces `aegis-policy-test` and `aegis-unified-policy`.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:52:2. Sets `aegis.security/endpoint-enabled=false`. Application Services must select `aegis.security/endpoint-enabled=true` for this label to remove the Pod from Service EndpointSlices.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:57:## High-risk eviction
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:59:Rules 100501 and 100502 are quarantine-only by default. Rule 100502 maps to Falco's built-in `Terminal shell in container` event, which can include legitimate interactive administration such as `kubectl exec`. Automatic eviction is disabled to preserve evidence and avoid destructive false positives. Both rules require the response-target labels and verified quarantine enforcement.
+docs/ARCHITECTURE.md.pre-live-isolation-20261203T085239Z:66:- GitHub Actions validates the Falco rule, OPA regression, Python tests, and PSS/Gatekeeper admission fixtures.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:11:I prepared the Phase 4 implementation package for automated Kubernetes response, Gatekeeper audit telemetry and declarative policy delivery. The package now includes the SOAR webhook, Kubernetes response controls, Wazuh Active Response integration files, Gatekeeper audit exporter, Falco rule source, unified PSS and Gatekeeper policy fixtures, CI validation and deployment documentation.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:13:The automated source, policy admission and multi-architecture image checks passed in GitHub Actions. I built and scanned the SOAR image, tested its hardened runtime behavior on both architectures, attached an SBOM and signed provenance, and pinned the verified digest in the Deployment manifest. I have not deployed the Phase 4 package into the target lab or run the end-to-end Wazuh-to-SOAR-to-Kubernetes containment path. I am keeping those items separate from the verified CI results rather than presenting them as completed.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:22:- A request-size limit and strict agent, Wazuh rule ID and namespace allowlists.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:26:- A separate endpoint-eligibility label so Services configured with the required selector can remove quarantined Pods from their EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:27:- Quarantine-only response for rules 100501 and 100502. Automatic deletion is disabled to preserve evidence and prevent destructive responses to legitimate shell activity.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:33:### 2.2 Wazuh Active Response delivery
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:35:I added a Wazuh Active Response script that accepts only the configured agent and rules 100501/100502, then writes the alert to a durable local spool. A separate dispatcher retries delivery and signs the request with the shared HMAC key.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:39:The Active Response and dispatcher files are source-controlled. They have not been installed or executed on the live Wazuh Manager.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:41:### 2.3 Gatekeeper audit telemetry
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:48:The exporter reads persisted Gatekeeper constraint violations, normalizes them to JSONL, and emits resolution records when a previously observed violation disappears. Wazuh localfile collection and custom rules 100503/100504 are included.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:50:The exporter normalization tests passed. Live Gatekeeper polling, Wazuh agent ingestion and manager alert generation remain outstanding.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:54:I added a Phase 4 Falco rule source and a ConfigMap generator. The write rule retains the existing Aegis rule identity and extends its scope to the Phase 4 response-target workload. The built-in Falco `Terminal shell in container` rule remains the event source for rule 100502.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:56:I also added declarative Kubernetes namespaces, RBAC, quarantine NetworkPolicies, the SOAR Deployment and the unified Gatekeeper constraints. The existing Phase 2 ConstraintTemplates remain the canonical templates and are reused without changing the older project directory.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:60:### 2.5 Unified PSS and Gatekeeper controls
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:62:I defined `aegis-unified-policy` with native Pod Security Admission `restricted:v1.33` and both Aegis Gatekeeper constraints.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:68:| Secure non-root Pod, read-only root filesystem and digest-pinned image | Admitted by PSS and Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:70:| PSS-compatible Pod with writable root filesystem | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:71:| PSS-compatible Pod with tag-only image | Rejected by Gatekeeper | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:89:The image includes a BuildKit SBOM and a Sigstore-signed provenance attestation. The attestation was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and the [Rekor transparency log](https://search.sigstore.dev?logIndex=3949778857). The immutable digest is pinned in the Kubernetes Deployment manifest.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:105:Both architecture smoke tests passed with the service running as UID/GID 10001, a read-only root filesystem, all capabilities dropped and no-new-privileges. Trivy 0.76.2 reported zero vulnerability, misconfiguration and secret findings on AMD64 and ARM64. The full reports are retained as [artifact 14352298031](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44137127343/artifacts/14352298031). Signed provenance was uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68736375), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3950054994).
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:107:The first consolidated push attempt, [run 44136227347](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44136227347), did not pass because the ARM64 health endpoint failed to respond within the original 30-second smoke-test window. That run stopped before Trivy scanning and provenance attestation. I increased the startup deadline to 120 seconds and added container state, exit-code, log and health-response capture for future failures. The subsequent run passed on both architectures. This is consistent with startup-time sensitivity under emulation; I did not treat the first timeout as proof of an application defect.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:117:| SOAR and Gatekeeper exporter Python unit tests | 19 passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:119:| Wazuh XML configuration parsing | Passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:124:| Kubernetes 1.33.12 and Gatekeeper 3.23.1 admission matrix | All four expected outcomes passed |
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:136:1. Provision the same high-entropy HMAC secret on Wazuh Manager and as the Kubernetes Secret. Keep it outside Git and transfer it securely.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:137:2. Validate the target Phase 4 cluster context, Kubernetes v1.37.0 / Calico 3.33.0 compatibility, and the restricted:v1.33 PSS label before applying manifests.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:139:5. Verify that application Services use the endpoint-eligibility selector and that quarantined Pods disappear from EndpointSlices.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:140:6. Execute the Wazuh Active Response path and confirm durable retry behavior during a controlled webhook outage.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:141:7. Confirm Gatekeeper JSONL records reach Wazuh and rules 100503/100504 generate the expected alerts.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:146:Calico ingress and egress isolation has now passed live acceptance testing in both allowlisted namespaces. EndpointSlice behavior remains unverified. The SOAR dataplane-attestation setting must remain false until the complete set of required enforcement checks has been performed and verified through the SOAR deployment path.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:150:On 3 December 2026, I validated the Calico quarantine policy against live workloads in both allowlisted namespaces.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:157:The tests used direct Pod IPs for the connectivity probes. This avoids relying on Service DNS resolution for the isolation result. In the unified namespace, both workloads remained Running and Ready after quarantine. The Calico `aegis-quarantine` Tier and `aegis-quarantine-isolation` GlobalNetworkPolicy were present. The GlobalNetworkPolicy applies explicit ingress and egress Deny actions to Pods carrying `aegis.security/status=quarantined` in the two allowlisted namespaces.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:161:- `evidence/phase4/20261203T083723Z/calico-direct-ip-acceptance.txt`
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:167:These tests establish live Calico ingress and egress isolation in the two tested namespaces, including resistance to an overlapping Kubernetes NetworkPolicy that allows all traffic. They do not establish EndpointSlice removal, SOAR-driven quarantine, Wazuh-to-SOAR delivery, or complete end-to-end containment.
+docs/PHASE4_SUBMISSION_REPORT.md.pre-report-reconciliation-20261203T085504Z:175:**Current conclusion:** the Phase 4 source package, CI admission suite and immutable SOAR image supply chain are validated. Live Calico quarantine isolation has also passed direct-IP acceptance tests in `aegis-policy-test` and `aegis-unified-policy`, including an adversarial allow-policy scenario. The SOAR Deployment is not yet rolled out, EndpointSlice behavior remains unverified, and Wazuh integration and end-to-end containment have not been demonstrated. The image digest is pinned but not deployed. Phase 4 therefore remains implementation-complete with operational acceptance pending.
+docs/ACCEPTANCE_MATRIX.md:8:| AR-02 | Alert allowlisting | Agent \`kali-aegis-lab\`, rule 100501/100502 and approved namespace accepted | Other agent, rule or namespace ignored | Source implementation present; endpoint integration test pending |
+docs/ACCEPTANCE_MATRIX.md:11:| AR-05 | Service endpoint exclusion | Endpoint label changes to false and configured Service selector removes the Pod | A Service without the required selector is not assumed to exclude the Pod | Code and selector contract present; EndpointSlice test pending |
+docs/ACCEPTANCE_MATRIX.md:12:| AR-06 | Network isolation | Calico blocks ingress and egress to/from quarantined Pod | Any successful packet path fails acceptance | Not tested; attestation remains false |
+docs/ACCEPTANCE_MATRIX.md:13:| AR-07 | High-risk eviction | Rule 100502 deletes an unmanaged target Pod with zero-second grace | Controller-managed Pod is quarantined and not deleted | Mocked response tests passed in CI run 44137127343; live test pending |
+docs/ACCEPTANCE_MATRIX.md:14:| GT-01 | Gatekeeper audit export | Persisted container-security violations become JSONL events | Incomplete or malformed violation records are ignored | Normalization, transition and snapshot-integrity tests passed in CI run 44142985557; live API polling pending |
+docs/ACCEPTANCE_MATRIX.md:15:| GT-02 | Gatekeeper image audit | Persisted image-integrity violations become JSONL events | Missing digest violation is not silently dropped | Normalization, transition and snapshot-integrity tests passed in CI run 44142985557; live API polling pending |
+docs/ACCEPTANCE_MATRIX.md:16:| GT-03 | Audit snapshot integrity and restart safety | Completed, untruncated audit snapshots produce active/resolved transitions; checkpoint survives service restart | Missing audit timestamp, malformed/truncated status or corrupt checkpoint must not clear prior active findings | 12 collector tests passed in CI run 44142985557; live Gatekeeper API validation pending |
+docs/ACCEPTANCE_MATRIX.md:17:| WZ-01 | Wazuh rule 100503 | Active container-security violation creates manager alert | Resolved event does not trigger active-violation rule | Rule source present; manager analysis test pending |
+docs/ACCEPTANCE_MATRIX.md:18:| WZ-02 | Wazuh rule 100504 | Active image-integrity violation creates manager alert | Resolved event does not trigger active-violation rule | Rule source present; manager analysis test pending |
+docs/ACCEPTANCE_MATRIX.md:19:| PSS-01 | Unified positive Pod | Restricted PSS and both Gatekeeper constraints admit a secure, digest-pinned Pod | N/A | Passed in CI run 44137127343 |
+docs/ACCEPTANCE_MATRIX.md:21:| PSS-03 | Gatekeeper container security | PSS-compatible Pod with writable root filesystem is denied by Gatekeeper | Writable root filesystem must not be admitted | Passed in CI run 44137127343 |
+docs/ACCEPTANCE_MATRIX.md:22:| PSS-04 | Gatekeeper image integrity | PSS-compatible image without explicit SHA-256 digest is denied | Tag-only image must not be admitted | Passed in CI run 44137127343 |
+docs/ACCEPTANCE_MATRIX.md:25:| GI-03 | Deployment artifact validation | Python source compiles and Wazuh XML fragments parse | Syntax or XML errors fail CI | Passed in CI run 44137127343 |
+docs/ACCEPTANCE_MATRIX.md:26:| IMG-01 | Immutable multi-architecture SOAR image | GHCR image is pinned by digest for AMD64 and ARM64; base image digest, SBOM and signed provenance are recorded | Mutable image tag or failed build/scan/attestation blocks promotion | Passed in CI run 44134158272; digest pinned in Deployment manifest; not deployed |
+docs/ACCEPTANCE_MATRIX.md:29:| IMG-04 | Consolidated-head image rebuild and smoke-test resilience | Current head builds for AMD64 and ARM64, passes hardened runtime smoke tests, full Trivy scans and signed provenance | Startup timeout or any scan/attestation failure blocks image approval | Passed in CI run 44138533504; zero vulnerability, misconfiguration and secret findings on both architectures; reports artifact 14353566620; attestation 68739365; additional digest not promoted into Deployment manifest |
+docs/ACCEPTANCE_MATRIX.md:42:5. Verify the Pod is absent from the Service's EndpointSlices.
+docs/ACCEPTANCE_MATRIX.md:43:6. Prove ingress and egress traffic are both denied by the Calico dataplane.
+docs/ACCEPTANCE_MATRIX.md:44:7. Capture the relevant NetworkPolicy, Pod labels, EndpointSlice state, and failed connection output with timestamps.
+docs/ARCHITECTURE.md:8:    F["Falco event<br/>100501 / 100502"]
+docs/ARCHITECTURE.md:10:    NP["Calico GlobalNetworkPolicy<br/>quarantine Tier; deny ingress + egress"]
+docs/ARCHITECTURE.md:11:    EP["Service EndpointSlice<br/>endpoint-enabled selector"]
+docs/ARCHITECTURE.md:14:  subgraph Wazuh["Wazuh Manager"]
+docs/ARCHITECTURE.md:15:    AR["Active Response<br/>rules 100501 / 100502"]
+docs/ARCHITECTURE.md:18:    R["Gatekeeper rules<br/>100503 / 100504"]
+docs/ARCHITECTURE.md:25:    G["Gatekeeper audit exporter"]
+docs/ARCHITECTURE.md:26:    J["gatekeeper-audit.jsonl"]
+docs/ARCHITECTURE.md:27:    A["Wazuh agent JSON collection"]
+docs/ARCHITECTURE.md:40:- Wazuh Manager runs the Active Response enqueue script and retry dispatcher.
+docs/ARCHITECTURE.md:44:- The Gatekeeper exporter uses a separate read-only ServiceAccount with `get/list` access to only the two Aegis constraint kinds.
+docs/ARCHITECTURE.md:45:- The SOAR webhook accepts only signed JSON, agent `kali-aegis-lab`, rule IDs 100501/100502, and namespaces `aegis-policy-test` and `aegis-unified-policy`.
+docs/ARCHITECTURE.md:52:2. Sets `aegis.security/endpoint-enabled=false`. Application Services must select `aegis.security/endpoint-enabled=true` for this label to remove the Pod from Service EndpointSlices.
+docs/ARCHITECTURE.md:53:3. Relies on the Calico quarantine Tier and GlobalNetworkPolicy to deny both ingress and egress.
+docs/ARCHITECTURE.md:55:Live direct-IP acceptance tests passed in `aegis-policy-test` and `aegis-unified-policy`. Both tests established bidirectional connectivity before quarantine and blocked ingress and egress probes after the quarantine label was applied. The unified namespace test also retained an adversarial Kubernetes NetworkPolicy selecting the quarantined target and allowing all ingress and egress. The Calico GlobalNetworkPolicy still enforced isolation.
+docs/ARCHITECTURE.md:57:These tests validate the Calico dataplane policy in the two test namespaces. They do not establish EndpointSlice removal or prove that the SOAR application has been deployed and is enforcing the same controls through its readiness and response path. The service refuses mutation if the operator has not explicitly attested to dataplane enforcement.
+docs/ARCHITECTURE.md:59:## High-risk eviction
+docs/ARCHITECTURE.md:61:Rules 100501 and 100502 are quarantine-only by default. Rule 100502 maps to Falco's built-in `Terminal shell in container` event, which can include legitimate interactive administration such as `kubectl exec`. Automatic eviction is disabled to preserve evidence and avoid destructive false positives. Both rules require the response-target labels and verified quarantine enforcement.
+docs/ARCHITECTURE.md:68:- GitHub Actions validates the Falco rule, OPA regression, Python tests, and PSS/Gatekeeper admission fixtures.
+docs/DEPLOYMENT_RUNBOOK.md:3:This runbook is an implementation guide. It does not state that any step has already been executed. Run it only in the dedicated Phase 4 lab and review each command against the current cluster and Wazuh configuration.
+docs/DEPLOYMENT_RUNBOOK.md:8:- A NetworkPolicy-enforcing CNI. The recorded Phase 4 lab is Kubernetes v1.37.0 with Calico 3.33.0. The CI admission matrix currently tests Kubernetes 1.33.12 / Gatekeeper 3.23.1; validate the \`restricted:v1.33\` PSS label and Gatekeeper compatibility on the live v1.37.0 cluster before applying manifests.
+docs/DEPLOYMENT_RUNBOOK.md:9:- Gatekeeper 3.23.1.
+docs/DEPLOYMENT_RUNBOOK.md:12:  - \`phase2-advanced/kubernetes/gatekeeper/container-security-template.yaml\`
+docs/DEPLOYMENT_RUNBOOK.md:13:  - \`phase2-advanced/kubernetes/gatekeeper/image-integrity-template.yaml\`
+docs/DEPLOYMENT_RUNBOOK.md:14:- Wazuh Manager rules 100501 and 100502 already installed and verified from Phase 3.
+docs/DEPLOYMENT_RUNBOOK.md:15:- Wazuh Manager can accept a loopback-only reverse SSH forward from Kali.
+docs/DEPLOYMENT_RUNBOOK.md:33:Trivy 0.76.2 scanned all severities and vulnerability, misconfiguration and secret scanners on both architecture manifests. Both reports returned zero findings. The full JSON reports are retained as workflow artifact [14351327524](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/44134158272). The image also has a BuildKit SBOM and a Sigstore-signed provenance attestation uploaded to [GitHub](https://github.com/serra-valle/Cybersecurity-portfolio/attestations/68730154), GHCR and [Rekor](https://search.sigstore.dev?logIndex=3949778857).
+docs/DEPLOYMENT_RUNBOOK.md:35:This is image-artifact verification only. The Deployment has not been rolled out. Before any rollout, provision the HMAC Secret securely on Kubernetes and Wazuh Manager, verify the target cluster context and complete the remaining live acceptance gates.
+docs/DEPLOYMENT_RUNBOOK.md:49:Transfer the file securely to the Kubernetes operator and Wazuh Manager. Do not commit it, paste it into chat, or include it in logs.
+docs/DEPLOYMENT_RUNBOOK.md:58:On Wazuh Manager, install the same key at \`/etc/aegis-soar/hmac.key\` with owner \`root\`, group \`wazuh\`, and mode \`0640\`. The dispatcher requires at least 32 bytes.
+docs/DEPLOYMENT_RUNBOOK.md:60:## 4. Apply Gatekeeper templates and Phase 4 manifests
+docs/DEPLOYMENT_RUNBOOK.md:65:PHASE2_GATEKEEPER=../phase2-advanced/kubernetes/gatekeeper
+docs/DEPLOYMENT_RUNBOOK.md:67:kubectl --context kind-aegis-phase4-lab apply -f "$PHASE2_GATEKEEPER/container-security-template.yaml"
+docs/DEPLOYMENT_RUNBOOK.md:68:kubectl --context kind-aegis-phase4-lab apply -f "$PHASE2_GATEKEEPER/image-integrity-template.yaml"
+docs/DEPLOYMENT_RUNBOOK.md:70:kubectl --context kind-aegis-phase4-lab wait --for=condition=Established crd/k8saegiscontainersecurity.constraints.gatekeeper.sh --timeout=120s
+docs/DEPLOYMENT_RUNBOOK.md:71:kubectl --context kind-aegis-phase4-lab wait --for=condition=Established crd/k8saegisimageintegrity.constraints.gatekeeper.sh --timeout=120s
+docs/DEPLOYMENT_RUNBOOK.md:83:Confirm the two Phase 4 Gatekeeper constraints, both quarantine NetworkPolicies, RoleBindings and SOAR Deployment:
+docs/DEPLOYMENT_RUNBOOK.md:102:Run the complete network-isolation procedure in [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). Confirm both ingress and egress denial and EndpointSlice removal. Only after the evidence has been reviewed should the operator change the ConfigMap value to \`true\` and restart the Deployment:
+docs/DEPLOYMENT_RUNBOOK.md:110:Do not set the attestation flag merely because a NetworkPolicy object exists.
+docs/DEPLOYMENT_RUNBOOK.md:112:Target application Services must include \`aegis.security/endpoint-enabled: "true"\` in their selectors. Confirm the EndpointSlice no longer lists the quarantined Pod. The NetworkPolicy remains the actual network isolation control.
+docs/DEPLOYMENT_RUNBOOK.md:114:## 6. Configure the Wazuh Active Response path
+docs/DEPLOYMENT_RUNBOOK.md:116:Install the scripts on Wazuh Manager:
+docs/DEPLOYMENT_RUNBOOK.md:118:- \`wazuh/active-response/aegis-soar-active-response.py\` to \`/var/ossec/active-response/bin/aegis-soar-active-response.py\`.
+docs/DEPLOYMENT_RUNBOOK.md:119:- \`wazuh/active-response/aegis-soar-dispatcher.py\` to \`/var/ossec/integrations/aegis-soar-dispatcher.py\`.
+docs/DEPLOYMENT_RUNBOOK.md:120:- \`wazuh/manager/aegis-gatekeeper-rules.xml\` to \`/var/ossec/etc/rules/aegis-gatekeeper-rules.xml\`.
+docs/DEPLOYMENT_RUNBOOK.md:122:Set the scripts executable and owner/group according to the existing Wazuh installation. Confirm the Wazuh group name and manager path before copying.
+docs/DEPLOYMENT_RUNBOOK.md:124:Merge the \`command\` and \`active-response\` elements inside \`wazuh/manager/ossec.conf-aegis-active-response.xml\` into the existing manager \`ossec.conf\` root. Do not replace the whole file. Confirm rule IDs 100503 and 100504 are not already assigned elsewhere.
+docs/DEPLOYMENT_RUNBOOK.md:126:Install the systemd service and timer from \`wazuh/systemd/\`, then:
+docs/DEPLOYMENT_RUNBOOK.md:131:sudo /var/ossec/bin/wazuh-analysisd -t
+docs/DEPLOYMENT_RUNBOOK.md:134:Restart Wazuh Manager only after the configuration test passes. Confirm the Active Response command is registered and the timer is active. The durable spool must remain on disk during tunnel or webhook outages.
+docs/DEPLOYMENT_RUNBOOK.md:141:AEGIS_WAZUH_MANAGER_USER=<SSH user>
+docs/DEPLOYMENT_RUNBOOK.md:142:AEGIS_WAZUH_MANAGER_HOST=<manager host>
+docs/DEPLOYMENT_RUNBOOK.md:159:## 8. Configure Gatekeeper audit export
+docs/DEPLOYMENT_RUNBOOK.md:161:Create a dedicated kubeconfig for ServiceAccount \`aegis-gatekeeper-audit-reader\` using the ClusterRole in \`platform/kubernetes/gatekeeper-audit-reader-rbac.yaml\`. Do not reuse a cluster-admin kubeconfig for the exporter. The ServiceAccount token and CA material must remain outside Git. Rotate short-lived tokens according to the lab's credential policy.
+docs/DEPLOYMENT_RUNBOOK.md:169:Install \`collectors/gatekeeper_audit_exporter.py\` at \`/opt/aegis-phase4/collectors/gatekeeper_audit_exporter.py\`. Create the empty environment file required by the systemd unit, then install and enable it:
+docs/DEPLOYMENT_RUNBOOK.md:172:sudo install -m 0600 /dev/null /etc/aegis-gatekeeper-exporter.env
+docs/DEPLOYMENT_RUNBOOK.md:174:sudo systemctl enable --now aegis-gatekeeper-audit-exporter.service
+docs/DEPLOYMENT_RUNBOOK.md:177:The systemd unit creates a root-only state directory at \`/var/lib/aegis-gatekeeper-exporter\`; the active-violation checkpoint is \`state.json\` inside it. Keep this checkpoint across routine restarts. If it is malformed, the exporter stops and requires operator review rather than resetting state and replaying every active violation.
+docs/DEPLOYMENT_RUNBOOK.md:179:The exporter only infers a resolution from a completed Gatekeeper audit snapshot with \`status.auditTimestamp\`, \`status.totalViolations\`, and a complete \`status.violations\` list. Gatekeeper bounds the number of violation details stored in constraint status. If \`totalViolations\` exceeds the number of returned violation records, the snapshot is treated as truncated: visible new findings can be exported, but omitted findings are not marked resolved. Review Gatekeeper's \`--constraint-violations-limit\` setting if truncation occurs.
+docs/DEPLOYMENT_RUNBOOK.md:181:The output file is \`/var/log/aegis/gatekeeper-audit.jsonl\`. Merge \`wazuh/agent/aegis-gatekeeper-localfile.xml\` into the existing Kali Wazuh agent configuration. Validate the agent configuration and restart the agent. Install the manager rules 100503/100504 before expecting Wazuh alerts.
+docs/DEPLOYMENT_RUNBOOK.md:191:The output is a source-controlled ConfigMap containing the Aegis write rule. The built-in Falco \`Terminal shell in container\` rule remains the source for rule 100502.
+docs/DEPLOYMENT_RUNBOOK.md:199:Run the workflow and the live tests in [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). Capture only real output from the target cluster and Wazuh services. Include timestamps, command context, relevant resource state and SHA-256 checksums. Do not create synthetic logs to fill an evidence gap.

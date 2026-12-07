@@ -10,6 +10,7 @@ from kubernetes.config.config_exception import ConfigException
 
 from .config import Settings
 from .normalizer import InvalidAlert, normalize_alert
+from .freshness import InvalidEventTime, StaleAlert, validate_event_time
 from .response import ResponseBlocked, quarantine_pod
 from .security import SignatureError, verify_request
 
@@ -104,6 +105,23 @@ def create_app(
         except (json.JSONDecodeError, InvalidAlert) as exc:
             _audit_log(event="request_rejected", reason="alert_invalid")
             raise HTTPException(status_code=422, detail="Wazuh alert is invalid") from exc
+
+        try:
+            validate_event_time(
+                event.event_time,
+                max_age_seconds=active_settings.max_alert_age_seconds,
+                max_future_skew_seconds=active_settings.max_clock_skew_seconds,
+            )
+        except (InvalidEventTime, StaleAlert) as exc:
+            _audit_log(
+                event="request_rejected",
+                event_id=event.event_id,
+                reason="event_time_invalid_or_stale",
+            )
+            raise HTTPException(
+                status_code=422,
+                detail="Original alert event timestamp is invalid or outside the permitted window",
+            ) from exc
 
         if event.agent_name != active_settings.allowed_agent:
             return {"status": "ignored", "reason": "agent_not_allowlisted"}

@@ -1,0 +1,19 @@
+Aegis Calico quarantine recovery acceptance
+UTC_START=2026-12-03T11:34:49Z
+Context=kind-aegis-phase4-lab
+Namespace=aegis-policy-test
+Target=aegis-isolation-target-55b6bb55c7-v9fnw (10.240.39.124)
+Peer=aegis-isolation-peer-5c449988b-r54xj (10.240.39.123)
+Port=8080
+
+===== PRECONDITIONS =====
+NAME                                      READY   STATUS    RESTARTS   AGE     IP              NODE                             NOMINATED NODE   READINESS GATES
+aegis-isolation-target-55b6bb55c7-v9fnw   1/1     Running   0          3h16m   10.240.39.124   aegis-phase4-lab-control-plane   <none>           <none>
+aegis-isolation-peer-5c449988b-r54xj      1/1     Running   0          3h16m   10.240.39.123   aegis-phase4-lab-control-plane   <none>           <none>
+NAME                         TIER               ORDER   AGE
+aegis-quarantine-isolation   aegis-quarantine   10      17h
+Target quarantine label: quarantined
+===== REMOVE QUARANTINE LABEL =====
+pod/aegis-isolation-target-55b6bb55c7-v9fnw labeled
+===== RECOVERY: peer to recovered target =====
+HTTP 200

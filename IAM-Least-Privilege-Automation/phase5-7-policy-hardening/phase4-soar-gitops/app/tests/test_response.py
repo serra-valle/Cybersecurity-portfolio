@@ -25,6 +25,7 @@ def make_settings(**overrides):
         "network_policy_enforcement_confirmed": True,
         "delete_unmanaged_pods": True,
         "max_clock_skew_seconds": 300,
+        "max_alert_age_seconds": 300,
         "max_request_bytes": 1048576,
     }
     values.update(overrides)
@@ -97,16 +98,19 @@ class ResponseTests(unittest.TestCase):
         self.assertEqual(labels["aegis.security/endpoint-enabled"], "false")
         self.assertIsNone(core.deleted)
 
-    def test_high_risk_unmanaged_pod_is_evicted_immediately(self):
+    def test_high_risk_unmanaged_pod_is_quarantined_and_preserved(self):
         core = FakeCoreAPI()
         result = quarantine_pod(
             core, FakeNetworkingAPI(), make_event("100502"), make_settings()
         )
-        self.assertEqual(result["status"], "evicted")
-        self.assertEqual(core.deleted["grace_period_seconds"], 0)
-        self.assertEqual(core.deleted["propagation_policy"], "Background")
+        self.assertEqual(result["status"], "quarantined")
+        self.assertEqual(result["reason"], "high_risk_pod_preserved_for_evidence")
+        self.assertIsNone(core.deleted)
+        labels = core.patch["body"]["metadata"]["labels"]
+        self.assertEqual(labels["aegis.security/status"], "quarantined")
+        self.assertEqual(labels["aegis.security/endpoint-enabled"], "false")
 
-    def test_duplicate_high_risk_event_retries_eviction(self):
+    def test_duplicate_high_risk_event_does_not_delete_pod(self):
         core = FakeCoreAPI(labels={
             "aegis.security/response-target": "true",
             "aegis.security/endpoint-enabled": "false",
@@ -115,8 +119,8 @@ class ResponseTests(unittest.TestCase):
         result = quarantine_pod(
             core, FakeNetworkingAPI(), make_event("100502"), make_settings()
         )
-        self.assertEqual(result["status"], "evicted")
-        self.assertEqual(core.deleted["grace_period_seconds"], 0)
+        self.assertEqual(result["status"], "already_quarantined")
+        self.assertIsNone(core.deleted)
 
     def test_controller_managed_pod_is_quarantined_not_evicted(self):
         owner = [SimpleNamespace(kind="ReplicaSet", name="app-rs")]

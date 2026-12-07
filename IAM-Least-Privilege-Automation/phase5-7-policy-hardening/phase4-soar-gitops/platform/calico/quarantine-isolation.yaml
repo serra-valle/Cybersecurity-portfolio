@@ -1,0 +1,24 @@
+apiVersion: projectcalico.org/v3
+kind: Tier
+metadata:
+  name: aegis-quarantine
+spec:
+  order: 10
+  defaultAction: Pass
+---
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: aegis-quarantine-isolation
+spec:
+  tier: aegis-quarantine
+  order: 10
+  namespaceSelector: projectcalico.org/name in {"aegis-policy-test", "aegis-unified-policy"}
+  selector: aegis.security/status == "quarantined"
+  types:
+    - Ingress
+    - Egress
+  ingress:
+    - action: Deny
+  egress:
+    - action: Deny

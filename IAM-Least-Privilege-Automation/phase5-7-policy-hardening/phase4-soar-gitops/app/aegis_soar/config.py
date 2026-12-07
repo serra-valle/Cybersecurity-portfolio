@@ -39,6 +39,7 @@ class Settings:
     network_policy_enforcement_confirmed: bool
     delete_unmanaged_pods: bool
     max_clock_skew_seconds: int
+    max_alert_age_seconds: int
     max_request_bytes: int
 
     @classmethod
@@ -58,7 +59,7 @@ class Settings:
             # restricted to unmanaged, explicitly labelled response Pods.
             evict_rule_ids=_csv_set(
                 os.getenv("AEGIS_EVICT_RULE_IDS", ""),
-                "100502",
+                "",
             ),
             allowed_namespaces=_csv_set(
                 os.getenv("AEGIS_ALLOWED_NAMESPACES", ""),
@@ -104,12 +105,17 @@ class Settings:
             max_clock_skew_seconds=int(
                 os.getenv("AEGIS_MAX_CLOCK_SKEW_SECONDS", "300")
             ),
+            max_alert_age_seconds=int(
+                os.getenv("AEGIS_MAX_ALERT_AGE_SECONDS", "300")
+            ),
             max_request_bytes=int(
                 os.getenv("AEGIS_MAX_REQUEST_BYTES", "1048576")
             ),
         )
         if settings.max_clock_skew_seconds < 1:
             raise ValueError("AEGIS_MAX_CLOCK_SKEW_SECONDS must be positive")
+        if settings.max_alert_age_seconds < 1:
+            raise ValueError("AEGIS_MAX_ALERT_AGE_SECONDS must be positive")
         if settings.max_request_bytes < 1024:
             raise ValueError("AEGIS_MAX_REQUEST_BYTES must be at least 1024")
         return settings

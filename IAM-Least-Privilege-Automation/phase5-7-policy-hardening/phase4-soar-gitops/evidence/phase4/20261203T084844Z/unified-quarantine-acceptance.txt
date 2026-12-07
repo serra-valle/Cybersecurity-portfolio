@@ -1,0 +1,91 @@
+AEGIS PHASE 4 - UNIFIED NAMESPACE QUARANTINE ACCEPTANCE
+Thu Dec  3 08:48:44 AM UTC 2026
+Target: aegis-unified-isolation-target-569447dcdf-7lvgs (10.240.39.126)
+Peer:   aegis-unified-isolation-peer-9c5497fcb-kvbds (10.240.39.125)
+
+=== POSITIVE CONTROL: BEFORE QUARANTINE ===
+HTTP 200
+HTTP 200
+
+=== APPLY QUARANTINE LABEL ===
+pod/aegis-unified-isolation-target-569447dcdf-7lvgs labeled
+NAME                                              READY   STATUS    RESTARTS   AGE    LABELS
+aegis-unified-isolation-target-569447dcdf-7lvgs   1/1     Running   0          109s   aegis.security/status=quarantined,app=aegis-unified-isolation-target,pod-template-hash=569447dcdf
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"NetworkPolicy","metadata":{"annotations":{},"name":"adversarial-allow-quarantined-target","namespace":"aegis-unified-policy"},"spec":{"egress":[{}],"ingress":[{}],"podSelector":{"matchLabels":{"aegis.security/status":"quarantined","app":"aegis-unified-isolation-target"}},"policyTypes":["Ingress","Egress"]}}
+  creationTimestamp: "2026-12-03T08:41:20Z"
+  generation: 1
+  name: adversarial-allow-quarantined-target
+  namespace: aegis-unified-policy
+  resourceVersion: "432709"
+  uid: fbea83da-9321-4e18-a140-39e62a98a366
+spec:
+  egress:
+  - {}
+  ingress:
+  - {}
+  podSelector:
+    matchLabels:
+      aegis.security/status: quarantined
+      app: aegis-unified-isolation-target
+  policyTypes:
+  - Ingress
+  - Egress
+
+=== NEGATIVE CONTROL: AFTER QUARANTINE ===
+URLError: <urlopen error timed out>
+URLError: <urlopen error timed out>
+
+=== CALICO ENFORCEMENT OBJECTS ===
+apiVersion: projectcalico.org/v3
+kind: Tier
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"projectcalico.org/v3","kind":"Tier","metadata":{"annotations":{},"name":"aegis-quarantine"},"spec":{"defaultAction":"Pass","order":10}}
+  creationTimestamp: "2026-12-02T18:00:09Z"
+  finalizers:
+  - projectcalico.org/tier-controller
+  generation: 1
+  name: aegis-quarantine
+  resourceVersion: "422307"
+  uid: 4fed0992-b4ac-4dd2-bdea-47a139438a04
+spec:
+  defaultAction: Pass
+  order: 10
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"projectcalico.org/v3","kind":"GlobalNetworkPolicy","metadata":{"annotations":{},"name":"aegis-quarantine-isolation"},"spec":{"egress":[{"action":"Deny"}],"ingress":[{"action":"Deny"}],"namespaceSelector":"projectcalico.org/name in {\"aegis-policy-test\", \"aegis-unified-policy\"}","order":10,"selector":"aegis.security/status == \"quarantined\"","tier":"aegis-quarantine","types":["Ingress","Egress"]}}
+  creationTimestamp: "2026-12-02T18:00:09Z"
+  generation: 1
+  labels:
+    projectcalico.org/tier: aegis-quarantine
+  name: aegis-quarantine-isolation
+  resourceVersion: "422308"
+  uid: e8584ccb-419e-4c7e-a4a4-d318909624c2
+spec:
+  egress:
+  - action: Deny
+  ingress:
+  - action: Deny
+  namespaceSelector: projectcalico.org/name in {"aegis-policy-test", "aegis-unified-policy"}
+  order: 10
+  selector: aegis.security/status == "quarantined"
+  tier: aegis-quarantine
+  types:
+  - Ingress
+  - Egress
+
+=== WORKLOAD STATUS ===
+NAME                                              READY   STATUS    RESTARTS   AGE    IP              NODE                             NOMINATED NODE   READINESS GATES
+aegis-unified-isolation-peer-9c5497fcb-kvbds      1/1     Running   0          2m2s   10.240.39.125   aegis-phase4-lab-control-plane   <none>           <none>
+aegis-unified-isolation-target-569447dcdf-7lvgs   1/1     Running   0          2m2s   10.240.39.126   aegis-phase4-lab-control-plane   <none>           <none>
+
+RESULT: PASS
