@@ -7,3 +7,4 @@ resources:
   - soar-rbac.yaml
   - gatekeeper-audit-reader-rbac.yaml
   - soar-deployment.yaml
+  - soar-ingress-policy.yaml
