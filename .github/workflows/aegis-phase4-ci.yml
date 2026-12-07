@@ -42,6 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSLO https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl
+          curl -fsSLO https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl.sha256
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
           chmod +x kubectl
           sudo mv kubectl /usr/local/bin/kubectl
           kubectl version --client
@@ -79,6 +81,8 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static -o opa
+          curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static.sha256 -o opa.sha256
+          sha256sum --check opa.sha256
           chmod +x opa
           sudo mv opa /usr/local/bin/opa
           opa version
@@ -135,6 +139,8 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o kind
+          curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64.sha256sum -o kind.sha256sum
+          sha256sum --check kind.sha256sum
           chmod +x kind
           sudo mv kind /usr/local/bin/kind
           kind version
