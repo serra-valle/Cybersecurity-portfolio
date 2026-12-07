@@ -139,3 +139,22 @@ James accepted Phase 4 as implementation-complete with operational acceptance pe
 The branch-specific CI result must be recorded only after GitHub Actions completes. The previous successful run `47799598624` applies to commit `9d0adef9122f24715472f72fa18c384efc1d350a`, not to this remediation branch.
 
 **Release state remains INCOMPLETE / operational acceptance pending.** Do not enable the network attestation, Pod deletion or Wazuh-dependent response until their live acceptance evidence is available.
+
+
+## CI integrity and systemd hardening update — 7 December 2026
+
+The following remediation changes were committed to this branch after the James review:
+
+- The broad Phase 4 validation workflow now verifies the downloaded kubectl binary against the Kubernetes-published SHA-256 file in both installation paths.
+- The OPA 0.62.1 static binary is checked against its published `.sha256` sidecar before installation. The binary is downloaded under the upstream asset filename so the checksum manifest resolves the correct file.
+- Kind 0.33.0 is checked against the upstream `.sha256sum` release asset before installation, also retaining the upstream asset filename during verification.
+- The user-level SOAR port-forward and reverse-SSH tunnel units now include systemd sandbox controls: `NoNewPrivileges`, strict system filesystem protection, read-only home access, private temporary directories, kernel/control-group protections, restricted SUID/SGID, locked personality, restricted proc visibility, empty capability sets, restricted address families and native syscall architecture. Home remains readable because kubeconfig, tunnel environment and SSH key material are referenced there.
+
+Branch-specific GitHub Actions validation for commit `84401e590c0356a2dc5c214879ca07aab65188e8` completed successfully:
+
+- Aegis Phase 4 Validation, run `47813143155`: source validation and the unified PSS/Gatekeeper admission matrix passed. The image build/scan/attestation job was skipped by the workflow's event/path condition and is not claimed by this run.
+- Phase 4 Security CI, run `47813143152`: the application test suite, Python/YAML validation, Gatekeeper manifest integrity, Kubeconform schema validation and pinned SOAR container build passed.
+
+One dependency-integrity item remains open: `app/requirements.txt` includes `httpx2==2.18.0`, while the committed `app/requirements.lock` does not yet contain an `httpx2` entry. The Dockerfile consumes the lock file with `--require-hashes`. The lock must be regenerated with pip-compile and the resulting hashes verified before treating the application dependency inputs as fully synchronized. The successful CI run above does not close this mismatch because the workflow does not currently enforce lock-file synchronization.
+
+These CI results validate the configured automated checks only. They do not establish a live SOAR deployment, Wazuh integration, Falco runtime operation, or end-to-end containment. Release remains **INCOMPLETE / operational acceptance pending**.
