@@ -62,7 +62,7 @@ jobs:
           locked = {
               name.lower().replace("_", "-"): Version(version)
               for name, version in re.findall(
-                  r"(?m)^([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_-]*)\\s*\\\\?$",
+                  r"(?m)^([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_-]*)",
                   lock,
               )
           }
