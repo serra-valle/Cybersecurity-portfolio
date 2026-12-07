@@ -80,11 +80,11 @@ jobs:
       - name: Install OPA 0.62.1
         run: |
           set -euo pipefail
-          curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static -o opa
-          curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static.sha256 -o opa.sha256
-          sha256sum --check opa.sha256
-          chmod +x opa
-          sudo mv opa /usr/local/bin/opa
+          curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static -o opa_linux_amd64_static
+          curl -fsSL https://openpolicyagent.org/downloads/v0.62.1/opa_linux_amd64_static.sha256 -o opa_linux_amd64_static.sha256
+          sha256sum --check opa_linux_amd64_static.sha256
+          chmod +x opa_linux_amd64_static
+          sudo mv opa_linux_amd64_static /usr/local/bin/opa
           opa version
 
       - name: Run Aegis Rego regression
@@ -138,11 +138,11 @@ jobs:
       - name: Install Kind 0.33.0
         run: |
           set -euo pipefail
-          curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o kind
-          curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64.sha256sum -o kind.sha256sum
-          sha256sum --check kind.sha256sum
-          chmod +x kind
-          sudo mv kind /usr/local/bin/kind
+          curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o kind-linux-amd64
+          curl -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64.sha256sum -o kind-linux-amd64.sha256sum
+          sha256sum --check kind-linux-amd64.sha256sum
+          chmod +x kind-linux-amd64
+          sudo mv kind-linux-amd64 /usr/local/bin/kind
           kind version
 
       - name: Create disposable Kubernetes 1.33.12 cluster
