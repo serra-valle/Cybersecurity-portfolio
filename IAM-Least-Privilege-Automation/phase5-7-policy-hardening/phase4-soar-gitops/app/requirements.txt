@@ -1,8 +1,7 @@
 fastapi==0.163.1
 # Security floor for FastAPI's Starlette runtime dependency.
 starlette>=1.3.1
-# Starlette's TestClient requires the maintained HTTPX2 client.
-httpx2==2.18.0
+# Test-client dependencies are isolated in the hash-locked test dependency set.
 uvicorn==0.34.0
 kubernetes==32.0.1
 pydantic==2.11.3
