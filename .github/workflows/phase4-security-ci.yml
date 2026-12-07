@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - aegis-phase4-remediation-20261202
+      - aegis-phase4-james-remediation-20261207
   pull_request:
     branches:
       - main
       - aegis-phase4-remediation-20261202
+      - aegis-phase4-james-remediation-20261207
 
 permissions:
   contents: read
