@@ -10,5 +10,24 @@ ExecStart=/usr/bin/kubectl --context kind-aegis-phase4-lab --namespace aegis-soa
 Restart=always
 RestartSec=5
 
+# Service hardening. Read-only home access preserves kubeconfig availability.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ProtectProc=invisible
+ProcSubset=pid
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+
 [Install]
 WantedBy=default.target
