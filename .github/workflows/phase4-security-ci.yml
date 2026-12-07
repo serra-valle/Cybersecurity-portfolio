@@ -48,6 +48,45 @@ jobs:
             -r collectors/requirements.lock
           python -m pip check
 
+      - name: Verify runtime requirements match the hash-locked install set
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from packaging.requirements import Requirement
+          from packaging.version import Version
+          import re
+
+          requirements = Path("app/requirements.txt").read_text(encoding="utf-8").splitlines()
+          lock = Path("app/requirements.lock").read_text(encoding="utf-8")
+          locked = {
+              name.lower().replace("_", "-"): Version(version)
+              for name, version in re.findall(
+                  r"(?m)^([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_-]*)\\s*\\\\?$",
+                  lock,
+              )
+          }
+
+          checked = 0
+          for line in requirements:
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              requirement = Requirement(line)
+              name = requirement.name.lower().replace("_", "-")
+              version = locked.get(name)
+              if version is None or (requirement.specifier and version not in requirement.specifier):
+                  raise SystemExit(
+                      f"Runtime requirement is missing or incompatible in requirements.lock: "
+                      f"{requirement}; locked={version}"
+                  )
+              checked += 1
+
+          if not checked:
+              raise SystemExit("No runtime requirements were checked")
+          print(f"PASS: {checked} direct runtime requirements are present and compatible")
+          PY
+
       - name: Run application test suite
         working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
         run: |
