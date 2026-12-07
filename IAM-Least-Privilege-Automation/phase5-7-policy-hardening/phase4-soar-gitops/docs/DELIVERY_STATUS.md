@@ -158,3 +158,13 @@ Branch-specific GitHub Actions validation for commit `84401e590c0356a2dc5c214879
 One dependency-integrity item remains open: `app/requirements.txt` includes `httpx2==2.18.0`, while the committed `app/requirements.lock` does not yet contain an `httpx2` entry. The Dockerfile consumes the lock file with `--require-hashes`. The lock must be regenerated with pip-compile and the resulting hashes verified before treating the application dependency inputs as fully synchronized. The successful CI run above does not close this mismatch because the workflow does not currently enforce lock-file synchronization.
 
 These CI results validate the configured automated checks only. They do not establish a live SOAR deployment, Wazuh integration, Falco runtime operation, or end-to-end containment. Release remains **INCOMPLETE / operational acceptance pending**.
+
+
+### Runtime dependency lock alignment — 7 December 2026
+
+- Removed the test-client-only `httpx2` entry from `app/requirements.txt`; runtime installation remains driven by the committed hash-locked `app/requirements.lock`.
+- Kept test dependencies in the separate hash-locked test dependency set.
+- Added a Phase 4 Security CI check that parses direct runtime requirements and fails when a requirement is absent from the runtime lock or its pinned version violates the declared specifier.
+- Verified from the committed files that all five direct runtime requirements are present and compatible: FastAPI 0.163.1, Starlette 1.10.0 (floor >=1.3.1), Uvicorn 0.34.0, Kubernetes 32.0.1, and Pydantic 2.11.3.
+- The container build continues to install the runtime lock with `pip install --require-hashes`; this update does not claim a new successful build until the workflow run completes.
+- Operational acceptance remains pending. No live SOAR deployment, Wazuh integration, or containment validation is claimed by this dependency-only change.
