@@ -3,13 +3,17 @@ name: Aegis Phase 4 Validation
 on:
   pull_request:
     branches:
+      - main
       - aegis-phase3-wazuh-integration-20261016
+      - aegis-phase4-james-remediation-20261207
     paths:
       - "IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/**"
       - ".github/workflows/aegis-phase4-ci.yml"
   push:
     branches:
+      - main
       - aegis-phase4-soar-gitops-20261112
+      - aegis-phase4-james-remediation-20261207
     paths:
       - "IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/**"
       - ".github/workflows/aegis-phase4-ci.yml"
