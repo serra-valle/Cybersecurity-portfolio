@@ -185,3 +185,6 @@ James independently reviewed the implementation, verified the five cited evidenc
 - [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889): changed the lock verifier to use pip's vendored packaging parser, removing the undeclared packaging import.
 
 **Revalidation status: pending.** These corrections must pass both GitHub Actions workflows before the branch can be described as CI-green or merged. Operational acceptance remains pending as recorded in the acceptance matrix.
+
+
+Both Phase 4 workflows now support manual dispatch. Run **Aegis Phase 4 Validation** and **Phase 4 Security CI** against branch `aegis-phase4-james-remediation-20261207`. The corrected code and verifier have not yet been confirmed by a fresh GitHub Actions run. Keep PR #3 in draft and do not merge until both current runs pass.
