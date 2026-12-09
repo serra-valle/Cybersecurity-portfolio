@@ -1,6 +1,7 @@
 name: Aegis Phase 4 Validation
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
