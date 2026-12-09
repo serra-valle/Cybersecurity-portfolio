@@ -10,14 +10,14 @@ Deploy a Cowrie SSH honeypot, simulate attacks from Kali Linux, and document fin
 - iptables
 
 ## Environment
-- Attacker: Kali Linux — 172.20.10.9
-- Target: Ubuntu Cowrie Honeypot — 172.20.10.7
+- Attacker: Kali Linux — <ATTACKER_LAB_IP>
+- Target: Ubuntu Cowrie Honeypot — <HONEYPOT_LAB_IP>
 
 ## Files
 - `Security_Incident_Report_Portfolio.docx` — Full incident report
 - `cowrie_nmap.nmap` — Nmap scan results
-- `cowrie_capture.pcap` — Wireshark packet capture
-- `screenshot.png` — Honeypot running
+- Packet-capture evidence is withheld from the public repository; share a sanitised export on request.
+- Sanitised screenshots are retained only where hostnames, local paths, and unrelated desktop details are removed.
 
 ## Key Findings
 - Port 22 open — SSH intercepted by Cowrie
