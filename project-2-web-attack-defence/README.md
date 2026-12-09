@@ -109,7 +109,7 @@ Confirmed in `/var/log/apache2/modsec_audit.log` after all attack testing.
 | 6 | Disable Unnecessary Modules | ✅ Pass | Payment modules and unused modules disabled via Module Manager |
 | 7 | Payment and API Endpoint Configuration | ✅ Pass | Webservice disabled. API returns 401 Unauthorized. Payment modules disabled |
 | 8 | TLS Configured and Enforced | ❌ Fail (Lab) | Lab limitation — HTTP only. Security headers added as partial mitigation |
-| 9 | Exposed Admin Paths and IP Restrictions | ✅ Pass | Admin path randomised. IP restriction applied to 172.20.10.0/28 subnet |
+| 9 | Exposed Admin Paths and IP Restrictions | ✅ Pass | Admin path randomised. IP restriction applied to <ISOLATED_LAB_SUBNET> subnet |
 | 10 | Backup and Recovery Verification | ✅ Pass | DB backup via mysqldump. Files backup via tar. Both verified |
 
 ### Summary
@@ -203,7 +203,7 @@ http-post-form "/<RANDOMISED_ADMIN_PATH>/index.php:email=^USER^&passwd=^PASS^&su
 
 **With WAF:** 403 Forbidden — ModSecurity blocked all brute force requests
 
-**Mitigation:** ModSecurity WAF · IP restriction to 172.20.10.0/28 · Recommend account lockout + MFA module
+**Mitigation:** ModSecurity WAF · IP restriction to <ISOLATED_LAB_SUBNET> · Recommend account lockout + MFA module
 
 ---
 
