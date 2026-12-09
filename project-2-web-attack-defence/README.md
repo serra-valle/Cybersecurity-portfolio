@@ -6,8 +6,8 @@
 |---|---|
 | **Objective** | Perform and block web-based attacks on DVWA and PrestaShop |
 | **Date** | March 14, 2026 |
-| **Attacker** | Kali Linux — 172.20.10.9 |
-| **Target** | Ubuntu 24.04 — 172.20.10.7 |
+| **Attacker** | Kali Linux — <ATTACKER_LAB_IP> |
+| **Target** | Ubuntu 24.04 — <TARGET_LAB_IP> |
 | **Tools** | sqlmap · dirb · Hydra · Firefox · ModSecurity · OWASP CRS |
 
 ---
@@ -17,7 +17,7 @@
 ```
 ┌─────────────────────┐         ┌──────────────────────────────────┐
 │   Kali Linux VM     │ ──────► │         Ubuntu 24.04 VM          │
-│   172.20.10.9       │  HTTP   │         172.20.10.7              │
+│   <ATTACKER_LAB_IP>       │  HTTP   │         <TARGET_LAB_IP>              │
 │                     │  SSH    │                                  │
 │  Tools:             │         │  Running:                        │
 │  - Firefox          │         │  - Apache 2.4.58                 │
@@ -95,7 +95,7 @@ Confirmed in `/var/log/apache2/modsec_audit.log` after all attack testing.
 | **Server** | Apache 2.4.58 on Ubuntu 24.04 |
 | **PHP Version** | 8.3.6 |
 | **Database** | MariaDB 10.11.14 |
-| **Admin Path** | Randomised (admin740oaqd6tpzv7pcpuno) |
+| **Admin Path** | Randomised (<RANDOMISED_ADMIN_PATH>) |
 
 ### Checklist Results
 
@@ -109,7 +109,7 @@ Confirmed in `/var/log/apache2/modsec_audit.log` after all attack testing.
 | 6 | Disable Unnecessary Modules | ✅ Pass | Payment modules and unused modules disabled via Module Manager |
 | 7 | Payment and API Endpoint Configuration | ✅ Pass | Webservice disabled. API returns 401 Unauthorized. Payment modules disabled |
 | 8 | TLS Configured and Enforced | ❌ Fail (Lab) | Lab limitation — HTTP only. Security headers added as partial mitigation |
-| 9 | Exposed Admin Paths and IP Restrictions | ✅ Pass | Admin path randomised. IP restriction applied to 172.20.10.0/28 subnet |
+| 9 | Exposed Admin Paths and IP Restrictions | ✅ Pass | Admin path randomised. IP restriction applied to <ISOLATED_LAB_SUBNET> subnet |
 | 10 | Backup and Recovery Verification | ✅ Pass | DB backup via mysqldump. Files backup via tar. Both verified |
 
 ### Summary
@@ -133,7 +133,7 @@ Confirmed in `/var/log/apache2/modsec_audit.log` after all attack testing.
 | Field | Detail |
 |---|---|
 | **Tool** | dirb |
-| **Command** | `dirb http://172.20.10.7 /usr/share/dirb/wordlists/common.txt` |
+| **Command** | `dirb http://<TARGET_LAB_IP> /usr/share/dirb/wordlists/common.txt` |
 | **Risk** | Medium |
 
 **Without WAF:** 54 paths discovered including `/api` (401), `/Makefile` (200 — sensitive), `/login` (200), `/upload`, `/modules`, `/webservice`
@@ -155,7 +155,7 @@ Action: Intercepted (phase 2)
 |---|---|
 | **Tool** | Firefox browser |
 | **Payload** | `<script>alert('XSS')</script>` |
-| **Target** | `http://172.20.10.7/search?s=<script>alert('XSS')</script>` |
+| **Target** | `http://<TARGET_LAB_IP>/search?s=<script>alert('XSS')</script>` |
 | **Risk** | Low |
 
 **Without WAF:** No execution — PrestaShop 9 native output escaping encoded the payload as plain text
@@ -172,7 +172,7 @@ Action: Intercepted (phase 2)
 |---|---|
 | **Tool** | Firefox browser |
 | **Payload** | `' OR '1'='1` |
-| **Target** | `http://172.20.10.7/search?s='+OR+'1'='1` |
+| **Target** | `http://<TARGET_LAB_IP>/search?s='+OR+'1'='1` |
 | **Risk** | Low |
 
 **Without WAF:** No data returned — PrestaShop 9 uses Doctrine ORM with prepared statements preventing raw SQL injection
@@ -188,14 +188,14 @@ Action: Intercepted (phase 2)
 | Field | Detail |
 |---|---|
 | **Tool** | Hydra 9.5 |
-| **Username** | admin@testshop.com |
+| **Username** | <LAB_ADMIN_EMAIL> |
 | **Wordlist** | /usr/share/wordlists/rockyou.txt |
 | **Risk** | High |
 
 **Command:**
 ```bash
-hydra -l admin@testshop.com -P /usr/share/wordlists/rockyou.txt 172.20.10.7 \
-http-post-form "/admin740oaqd6tpzv7pcpuno/index.php:email=^USER^&passwd=^PASS^&submitLogin=1:Invalid" \
+hydra -l <LAB_ADMIN_EMAIL> -P /usr/share/wordlists/rockyou.txt <TARGET_LAB_IP> \
+http-post-form "/<RANDOMISED_ADMIN_PATH>/index.php:email=^USER^&passwd=^PASS^&submitLogin=1:Invalid" \
 -V -f -t 4
 ```
 
@@ -203,7 +203,7 @@ http-post-form "/admin740oaqd6tpzv7pcpuno/index.php:email=^USER^&passwd=^PASS^&s
 
 **With WAF:** 403 Forbidden — ModSecurity blocked all brute force requests
 
-**Mitigation:** ModSecurity WAF · IP restriction to 172.20.10.0/28 · Recommend account lockout + MFA module
+**Mitigation:** ModSecurity WAF · IP restriction to <ISOLATED_LAB_SUBNET> · Recommend account lockout + MFA module
 
 ---
 
