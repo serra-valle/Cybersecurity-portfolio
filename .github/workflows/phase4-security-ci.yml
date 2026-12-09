@@ -53,8 +53,8 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from packaging.requirements import Requirement
-          from packaging.version import Version
+          from pip._vendor.packaging.requirements import Requirement
+          from pip._vendor.packaging.version import Version
           import re
 
           requirements = Path("app/requirements.txt").read_text(encoding="utf-8").splitlines()
