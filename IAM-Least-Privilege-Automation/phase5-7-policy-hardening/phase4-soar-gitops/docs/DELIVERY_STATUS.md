@@ -1,6 +1,6 @@
 # Aegis Phase 4 Delivery Status
 
-**Status date:** 7 December 2026 (James review remediation)
+**Status date:** 9 December 2026 (James review follow-up)
 **Assigned target date:** Friday, 13 November 2026  
 **Overall state:** Source implementation, automated CI, and the immutable SOAR image supply chain are validated; live runtime acceptance remains outstanding.
 
@@ -127,7 +127,7 @@ The current source tree has also passed a pinned Python 3.12 container build, ru
 
 ## James review remediation update — 7 December 2026
 
-James accepted Phase 4 as implementation-complete with operational acceptance pending. The following clarifications and repository changes are recorded on branch `aegis-phase4-james-remediation-20261207`:
+James's written review records acceptance for implementation scope only. Operational acceptance remains pending and conditional on the two items identified in his review; this is not production or operational sign-off. The following clarifications and repository changes are recorded on branch `aegis-phase4-james-remediation-20261207`:
 
 - Quarantine enforcement is based on Calico GlobalNetworkPolicy explicit ingress and egress Deny, not an assumption that Kubernetes NetworkPolicy deny rules override additive allow policies. Existing direct-IP lab evidence includes a second Kubernetes allow policy selecting the quarantined Pod.
 - The SOAR ingress policy manifest `platform/kubernetes/soar-ingress-policy.yaml` is now included in the Kustomize resources. It denies ordinary Pod-originated ingress to the SOAR Pod. The documented host-originated loopback port-forward path is a Kubernetes NetworkPolicy exception that must be validated on the actual target cluster; this manifest alone is not proof that only the intended host process can reach the service.
@@ -155,7 +155,7 @@ Branch-specific GitHub Actions validation for commit `84401e590c0356a2dc5c214879
 - Aegis Phase 4 Validation, run `47813143155`: source validation and the unified PSS/Gatekeeper admission matrix passed. The image build/scan/attestation job was skipped by the workflow's event/path condition and is not claimed by this run.
 - Phase 4 Security CI, run `47813143152`: the application test suite, Python/YAML validation, Gatekeeper manifest integrity, Kubeconform schema validation and pinned SOAR container build passed.
 
-One dependency-integrity item remains open: `app/requirements.txt` includes `httpx2==2.18.0`, while the committed `app/requirements.lock` does not yet contain an `httpx2` entry. The Dockerfile consumes the lock file with `--require-hashes`. The lock must be regenerated with pip-compile and the resulting hashes verified before treating the application dependency inputs as fully synchronized. The successful CI run above does not close this mismatch because the workflow does not currently enforce lock-file synchronization.
+This earlier note is superseded by the Runtime dependency lock alignment below. The `httpx2` test-client dependency was removed from runtime requirements; the handler tests now use HTTPX's ASGI transport through the already hash-locked `httpx` test dependency. No `httpx2` runtime lock entry is required. The separate CI test-client import failure is addressed by commit [e3c72d4](https://github.com/serra-valle/Cybersecurity-portfolio/commit/e3c72d484a712494645c661870d3115cdd12bc44).
 
 These CI results validate the configured automated checks only. They do not establish a live SOAR deployment, Wazuh integration, Falco runtime operation, or end-to-end containment. Release remains **INCOMPLETE / operational acceptance pending**.
 
@@ -168,3 +168,20 @@ These CI results validate the configured automated checks only. They do not esta
 - Verified from the committed files that all five direct runtime requirements are present and compatible: FastAPI 0.163.1, Starlette 1.10.0 (floor >=1.3.1), Uvicorn 0.34.0, Kubernetes 32.0.1, and Pydantic 2.11.3.
 - The container build continues to install the runtime lock with `pip install --require-hashes`; this update does not claim a new successful build until the workflow run completes.
 - Operational acceptance remains pending. No live SOAR deployment, Wazuh integration, or containment validation is claimed by this dependency-only change.
+
+
+## Reviewer follow-up — 9 December 2026
+
+James independently reviewed the implementation, verified the five cited evidence-file SHA-256 hashes and two cited commits, and reproduced the SOAR and collector tests. His written status is: **“Accepted for implementation scope. Operational acceptance remains pending per your own acceptance matrix, and is conditional on items 1 and 2 above being resolved.”**
+
+### Current CI diagnostics
+
+- [Aegis Phase 4 Validation, run 47820516369](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516369): the unified PSS/Gatekeeper admission matrix passed. The Python job had one test import error because Starlette TestClient required `httpx2`; the image job was skipped.
+- [Phase 4 Security CI, run 47820516306](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516306): both hash-locked installs and `pip check` passed. The runtime lock verifier itself stopped because `packaging` was not installed, so this run did not establish a requirements mismatch.
+
+### Corrections committed
+
+- [e3c72d4](https://github.com/serra-valle/Cybersecurity-portfolio/commit/e3c72d484a712494645c661870d3115cdd12bc44): replaced Starlette TestClient with HTTPX ASGITransport, relying on the existing hash-locked HTTPX test dependency rather than adding httpx2.
+- [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889): changed the lock verifier to use pip's vendored packaging parser, removing the undeclared packaging import.
+
+**Revalidation status: pending.** These corrections must pass both GitHub Actions workflows before the branch can be described as CI-green or merged. Operational acceptance remains pending as recorded in the acceptance matrix.
