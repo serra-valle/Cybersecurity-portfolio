@@ -1,6 +1,7 @@
 name: Phase 4 Security CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
