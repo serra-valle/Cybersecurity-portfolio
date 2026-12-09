@@ -3,7 +3,7 @@
 **Updated:** 7 December 2026  
 **Repository:** [serra-valle/Cybersecurity-portfolio](https://github.com/serra-valle/Cybersecurity-portfolio)  
 **Branch:** [aegis-phase4-james-remediation-20261207](https://github.com/serra-valle/Cybersecurity-portfolio/tree/aegis-phase4-james-remediation-20261207)  
-**Latest recorded implementation commit:** [cd784aa](https://github.com/serra-valle/Cybersecurity-portfolio/commit/cd784aa5b4a58453a69776b68492090ac4ed1fee)  
+**Latest remediation commit:** [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889)  
 **Status:** Implementation complete; operational acceptance pending.
 
 ## 1. Summary
@@ -12,7 +12,7 @@ Phase 4 delivers the source implementation for Kubernetes security response, Gat
 
 The implementation includes the FastAPI SOAR service, Wazuh Active Response and dispatcher components, a durable Gatekeeper audit exporter, Calico quarantine enforcement, unified Kubernetes Pod Security Standards (PSS) and Gatekeeper admission controls, and CI validation.
 
-James reviewed the work and accepted Phase 4 as implementation-complete, with operational acceptance pending. This report distinguishes implemented components and controlled test results from integrations that have not been verified in the live environment.
+James's written review states: **“Accepted for implementation scope. Operational acceptance remains pending per your own acceptance matrix, and is conditional on items 1 and 2 above being resolved.”** I therefore record acceptance for implementation scope only, subject to the two conditions in that review. This is not operational acceptance. This report distinguishes implemented components and controlled test results from integrations that have not been verified in the live environment.
 
 ## 2. Delivered implementation
 
@@ -90,10 +90,10 @@ The branch contains the implementation and review remediation, including Calico 
 
 | Workflow | Run | Result |
 |---|---|---|
-| Aegis Phase 4 Validation | [47813992436](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47813992436) | Failed overall. The unified PSS/Gatekeeper admission matrix passed. SOAR test import failed because the test environment lacked `httpx2`; the image job was skipped. |
-| Phase 4 Security CI | [47813992567](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47813992567) | Failed at the runtime requirements and hash-lock consistency check. Subsequent checks were skipped. |
+| Aegis Phase 4 Validation | [47820516369](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516369) | Failed on the pre-fix PR merge commit. The unified PSS/Gatekeeper admission matrix passed. The Python job ran 50 tests but had one import error: Starlette's `TestClient` required `httpx2`, which was not installed. The image job was skipped. |
+| Phase 4 Security CI | [47820516306](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516306) | Failed before evaluating dependency compatibility because the verifier imported an undeclared `packaging` module. Both hash-locked installs and `pip check` succeeded. This run did not demonstrate a runtime lock mismatch. |
 
-These failures remain open. The latest branch is not reported as CI-green.
+The two failures above are diagnostic results from the pre-fix PR merge commit. Targeted corrections are committed on the remediation branch: [e3c72d4](https://github.com/serra-valle/Cybersecurity-portfolio/commit/e3c72d484a712494645c661870d3115cdd12bc44) replaces Starlette TestClient with HTTPX's ASGI transport, using the already hash-locked `httpx` test dependency and removing the `httpx2` import requirement; [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889) uses pip's vendored packaging parser in the lock verifier, avoiding an undeclared CI dependency. The corrected workflows must complete successfully before this branch is described as CI-green. Revalidation is pending.
 
 ### Earlier successful validation
 
@@ -122,7 +122,7 @@ The following items remain outstanding:
 5. Reconcile Falco configuration with the deployed Helm release and capture the live driver mode.
 6. Verify SOAR-initiated quarantine and Service EndpointSlice removal.
 7. Capture a controlled end-to-end detection, authenticated delivery and containment event.
-8. Resolve the latest CI dependency failures and obtain successful validation on the remediation branch.
+8. Re-run Aegis Phase 4 Validation and Phase 4 Security CI against the corrected remediation branch and record successful results. The pre-fix failures and corrective commits are documented in Section 4.
 
 The latest recorded SOAR deployment attempt did not result in a running application Pod. The response safety settings therefore remain disabled:
 
@@ -136,6 +136,6 @@ The network-enforcement confirmation setting blocks all response actions, includ
 
 Phase 4 implementation and review remediation are recorded in the GitHub repository. Controlled Calico isolation and recovery tests, together with the unified PSS/Gatekeeper admission matrix, have passed. Earlier CI and image-security validations are retained with links to their exact runs.
 
-Live Wazuh integration, SOAR deployment readiness, Falco runtime verification and end-to-end containment have not been demonstrated. The latest branch CI also has unresolved dependency checks.
+Live Wazuh integration, SOAR deployment readiness, Falco runtime verification and end-to-end containment have not been demonstrated. The latest diagnostic CI runs failed before the corrective commits described in Section 4. Revalidation of those corrections remains pending.
 
 **Final status: Implementation complete; operational acceptance pending.**
