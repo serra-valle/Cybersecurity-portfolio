@@ -139,3 +139,6 @@ Phase 4 implementation and review remediation are recorded in the GitHub reposit
 Live Wazuh integration, SOAR deployment readiness, Falco runtime verification and end-to-end containment have not been demonstrated. The latest diagnostic CI runs failed before the corrective commits described in Section 4. Revalidation of those corrections remains pending.
 
 **Final status: Implementation complete; operational acceptance pending.**
+
+
+Manual revalidation is enabled for both workflows through GitHub Actions' **Run workflow** control. Run **Aegis Phase 4 Validation** and **Phase 4 Security CI** against branch `aegis-phase4-james-remediation-20261207`. Record the resulting run URLs and outcomes here after completion; until then, CI revalidation remains pending.
