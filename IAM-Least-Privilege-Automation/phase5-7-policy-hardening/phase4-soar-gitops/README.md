@@ -119,3 +119,6 @@ The following timestamped records are retained in the repository:
 - Final validation record: `evidence/phase4/20261203T121310Z-final-validation/test-results.txt`
 
 See [PHASE4_SUBMISSION_REPORT.md](docs/PHASE4_SUBMISSION_REPORT.md) for the corresponding SHA-256 values and the consolidated delivery record.
+
+
+Manual revalidation is enabled for both workflows. In GitHub Actions, run **Aegis Phase 4 Validation** and **Phase 4 Security CI** against `aegis-phase4-james-remediation-20261207`. The corrected branch must pass both workflows before it is described as CI-green or merged.
