@@ -1,0 +1,711 @@
+PHASE 4 ADMISSION AND GATEKEEPER AUDIT EVIDENCE
+UTC=2026-12-03T11:27:03Z
+CONTEXT=kind-aegis-phase4-lab
+
+===== SERVER DRY-RUN: positive-pod =====
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-12-03T11:27:04Z"
+  generation: 1
+  labels:
+    aegis.security/endpoint-enabled: "true"
+    aegis.security/response-target: "true"
+    app: aegis-unified-positive
+  name: aegis-unified-positive
+  namespace: aegis-unified-policy
+  uid: 57ad1436-8c12-4c6b-98e1-b029f9a4ac68
+spec:
+  containers:
+  - image: registry.k8s.io/pause:3.10.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    imagePullPolicy: IfNotPresent
+    name: app
+    resources: {}
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 65532
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-lcbtt
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Never
+  schedulerName: default-scheduler
+  securityContext:
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 30
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - name: kube-api-access-lcbtt
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  phase: Pending
+  qosClass: BestEffort
+RESULT_EXIT_CODE=0
+
+===== SERVER DRY-RUN: negative-gatekeeper-image =====
+Error from server (Forbidden): error when creating "platform/kubernetes/unified-policy-test/negative-gatekeeper-image.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [aegis-unified-image-integrity] container <app> must use an image pinned with an explicit sha256 digest; found <registry.k8s.io/pause:3.10.1>
+RESULT_EXIT_CODE=1
+
+===== SERVER DRY-RUN: negative-gatekeeper-readonly =====
+Error from server (Forbidden): error when creating "platform/kubernetes/unified-policy-test/negative-gatekeeper-readonly.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [aegis-unified-container-security] container <app> must set securityContext.readOnlyRootFilesystem=true
+RESULT_EXIT_CODE=1
+
+===== GATEKEEPER CONSTRAINT AUDIT STATUS =====
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAegisContainerSecurity
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sAegisContainerSecurity","metadata":{"annotations":{},"name":"aegis-unified-container-security"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]}],"namespaces":["aegis-unified-policy"]}}}
+  creationTimestamp: "2026-11-17T18:54:49Z"
+  generation: 1
+  name: aegis-unified-container-security
+  resourceVersion: "449800"
+  uid: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+    - apiGroups:
+      - ""
+      kinds:
+      - Pod
+    namespaces:
+    - aegis-unified-policy
+status:
+  auditTimestamp: "2026-12-03T11:26:54Z"
+  byPod:
+  - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+    enforced: true
+    enforcementPointsStatus:
+    - enforcementPoint: vap.k8s.io
+      message: K8sNativeValidation engine is missing
+      observedGeneration: 1
+      state: error
+    id: gatekeeper-audit-57879b64fd-j5wdl
+    observedGeneration: 1
+    operations:
+    - audit
+    - generate
+    - mutation-status
+    - status
+  - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-fnmlj
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-nzfcd
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-wc9fh
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  totalViolations: 0
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAegisImageIntegrity
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sAegisImageIntegrity","metadata":{"annotations":{},"name":"aegis-unified-image-integrity"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]}],"namespaces":["aegis-unified-policy"]}}}
+  creationTimestamp: "2026-11-17T18:54:49Z"
+  generation: 1
+  name: aegis-unified-image-integrity
+  resourceVersion: "449801"
+  uid: 8ed5e598-f974-4887-b070-dc73b78d1d86
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+    - apiGroups:
+      - ""
+      kinds:
+      - Pod
+    namespaces:
+    - aegis-unified-policy
+status:
+  auditTimestamp: "2026-12-03T11:26:54Z"
+  byPod:
+  - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+    enforced: true
+    enforcementPointsStatus:
+    - enforcementPoint: vap.k8s.io
+      message: K8sNativeValidation engine is missing
+      observedGeneration: 1
+      state: error
+    id: gatekeeper-audit-57879b64fd-j5wdl
+    observedGeneration: 1
+    operations:
+    - audit
+    - generate
+    - mutation-status
+    - status
+  - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-fnmlj
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-nzfcd
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+    enforced: true
+    id: gatekeeper-controller-manager-7df87b5df7-wc9fh
+    observedGeneration: 1
+    operations:
+    - mutation-webhook
+    - webhook
+  totalViolations: 0
+
+===== GATEKEEPER AUDIT POD LOGS =====
+{"level":"info","ts":1796295474.759838,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T10:57:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295475.1347532,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T10:57:54Z","semantic":true}
+{"level":"info","ts":1796295476.0117102,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295476.6331506,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295479.8704584,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T10:57:54Z"}
+{"level":"info","ts":1796295479.8717623,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T10:57:54Z","event_type":"audit_finished","semantic":true,"duration":"5.11932821s"}
+{"level":"info","ts":1796295479.873194,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:57:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295479.886923,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:57:54Z","count of constraints":1}
+{"level":"info","ts":1796295479.8875873,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:57:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295479.9004536,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:57:54Z","count of constraints":1}
+{"level":"info","ts":1796295479.9006097,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T10:57:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295479.9133182,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:57:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295479.991646,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:57:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295534.748998,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T10:58:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295534.8163443,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T10:58:54Z","semantic":true}
+{"level":"info","ts":1796295537.0623395,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295537.1247122,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295537.2982929,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T10:58:54Z"}
+{"level":"info","ts":1796295537.2983456,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T10:58:54Z","event_type":"audit_finished","semantic":true,"duration":"2.550270043s"}
+{"level":"info","ts":1796295537.2984889,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:58:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295537.3016844,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:58:54Z","count of constraints":1}
+{"level":"info","ts":1796295537.3017244,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:58:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295537.3040605,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:58:54Z","count of constraints":1}
+{"level":"info","ts":1796295537.3041444,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T10:58:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295537.3063986,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:58:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295537.323994,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:58:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295594.7504659,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T10:59:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295595.18965,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T10:59:54Z","semantic":true}
+{"level":"info","ts":1796295601.5945792,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295601.9281743,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295614.7029414,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T10:59:54Z"}
+{"level":"info","ts":1796295614.703269,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T10:59:54Z","event_type":"audit_finished","semantic":true,"duration":"19.955806788s"}
+{"level":"info","ts":1796295614.7075102,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:59:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295614.7483282,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:59:54Z","count of constraints":1}
+{"level":"info","ts":1796295614.7493932,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:59:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295614.7848704,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T10:59:54Z","count of constraints":1}
+{"level":"info","ts":1796295614.7853007,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T10:59:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295614.8318326,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:59:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295614.9475548,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T10:59:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295654.7484128,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:00:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295654.7759545,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:00:54Z","semantic":true}
+{"level":"info","ts":1796295655.6940084,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295655.7476301,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295656.668993,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:00:54Z"}
+{"level":"info","ts":1796295656.669129,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:00:54Z","event_type":"audit_finished","semantic":true,"duration":"1.921268563s"}
+{"level":"info","ts":1796295656.6703062,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:00:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295656.6754155,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:00:54Z","count of constraints":1}
+{"level":"info","ts":1796295656.6754575,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:00:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295656.6790397,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:00:54Z","count of constraints":1}
+{"level":"info","ts":1796295656.6793625,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:00:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295656.6836135,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:00:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295656.7165525,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:00:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295714.7500017,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:01:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295717.44957,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:01:54Z","semantic":true}
+{"level":"info","ts":1796295735.2931993,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295736.3913913,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295738.2509832,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:01:54Z"}
+{"level":"info","ts":1796295738.251092,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:01:54Z","event_type":"audit_finished","semantic":true,"duration":"23.50355425s"}
+{"level":"info","ts":1796295738.2512188,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:01:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295738.2628527,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:01:54Z","count of constraints":1}
+{"level":"info","ts":1796295738.2629895,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:01:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295738.2700036,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:01:54Z","count of constraints":1}
+{"level":"info","ts":1796295738.2708695,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:01:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295738.2791996,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:01:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295738.3201454,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:01:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295774.7490857,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:02:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295774.8295345,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:02:54Z","semantic":true}
+{"level":"info","ts":1796295775.8991253,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295776.188731,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295777.153263,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:02:54Z"}
+{"level":"info","ts":1796295777.1533842,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:02:54Z","event_type":"audit_finished","semantic":true,"duration":"2.40558702s"}
+{"level":"info","ts":1796295777.1544235,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:02:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295777.159463,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:02:54Z","count of constraints":1}
+{"level":"info","ts":1796295777.1597295,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:02:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295777.1646094,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:02:54Z","count of constraints":1}
+{"level":"info","ts":1796295777.1647189,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:02:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295777.168219,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:02:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295777.1915567,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:02:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295834.7516332,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:03:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295834.809847,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:03:54Z","semantic":true}
+{"level":"info","ts":1796295835.054873,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295835.1476505,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295836.4690897,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:03:54Z"}
+{"level":"info","ts":1796295836.470463,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:03:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295836.4702833,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:03:54Z","event_type":"audit_finished","semantic":true,"duration":"1.720572803s"}
+{"level":"info","ts":1796295836.4776437,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:03:54Z","count of constraints":1}
+{"level":"info","ts":1796295836.4776945,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:03:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295836.4869115,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:03:54Z","count of constraints":1}
+{"level":"info","ts":1796295836.487141,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:03:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295836.4922035,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:03:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295836.5186806,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:03:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295894.7562716,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:04:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295898.9529257,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:04:54Z","semantic":true}
+{"level":"info","ts":1796295909.5312893,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295910.4429393,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295911.6651134,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:04:54Z"}
+{"level":"info","ts":1796295911.665331,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:04:54Z","event_type":"audit_finished","semantic":true,"duration":"16.914446883s"}
+{"level":"info","ts":1796295911.66556,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:04:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295911.6677248,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:04:54Z","count of constraints":1}
+{"level":"info","ts":1796295911.6678283,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:04:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295911.669471,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:04:54Z","count of constraints":1}
+{"level":"info","ts":1796295911.6695309,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:04:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295911.6722894,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:04:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295911.68841,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:04:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796295954.7584138,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:05:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796295955.1099124,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:05:54Z","semantic":true}
+{"level":"info","ts":1796295961.7162259,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796295962.0308607,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796295962.7496367,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:05:54Z"}
+{"level":"info","ts":1796295962.749734,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:05:54Z","event_type":"audit_finished","semantic":true,"duration":"7.993406685s"}
+{"level":"info","ts":1796295962.7499595,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:05:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796295962.7545009,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:05:54Z","count of constraints":1}
+{"level":"info","ts":1796295962.75457,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:05:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796295962.759613,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:05:54Z","count of constraints":1}
+{"level":"info","ts":1796295962.7597768,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:05:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796295962.7674615,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:05:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796295962.8073404,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:05:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296014.748113,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:06:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296014.8016107,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:06:54Z","semantic":true}
+{"level":"info","ts":1796296015.3951404,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296015.512556,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296016.7962787,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:06:54Z"}
+{"level":"info","ts":1796296016.796384,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:06:54Z","event_type":"audit_finished","semantic":true,"duration":"2.048644307s"}
+{"level":"info","ts":1796296016.7965648,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:06:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296016.7983692,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:06:54Z","count of constraints":1}
+{"level":"info","ts":1796296016.7984078,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:06:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296016.8001125,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:06:54Z","count of constraints":1}
+{"level":"info","ts":1796296016.8002853,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:06:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296016.8047507,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:06:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296016.8409948,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:06:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296074.7806718,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:07:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296080.514758,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:07:54Z","semantic":true}
+{"level":"info","ts":1796296090.1898077,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296090.4888618,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296093.021747,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:07:54Z"}
+{"level":"info","ts":1796296093.0219202,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:07:54Z","event_type":"audit_finished","semantic":true,"duration":"18.261334411s"}
+{"level":"info","ts":1796296093.0232604,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:07:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296093.0337217,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:07:54Z","count of constraints":1}
+{"level":"info","ts":1796296093.0342302,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:07:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296093.0377972,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:07:54Z","count of constraints":1}
+{"level":"info","ts":1796296093.038646,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:07:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296093.0424826,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:07:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296093.070854,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:07:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296134.7479048,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:08:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296134.865076,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:08:54Z","semantic":true}
+{"level":"info","ts":1796296139.2725754,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296140.089674,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296140.492984,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:08:54Z"}
+{"level":"info","ts":1796296140.494532,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:08:54Z","event_type":"audit_finished","semantic":true,"duration":"5.74731948s"}
+{"level":"info","ts":1796296140.4959753,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:08:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296140.508454,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:08:54Z","count of constraints":1}
+{"level":"info","ts":1796296140.5089505,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:08:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296140.5200047,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:08:54Z","count of constraints":1}
+{"level":"info","ts":1796296140.5220206,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:08:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296140.5338867,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:08:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296140.7867498,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:08:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296194.7496128,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:09:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296194.895421,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:09:54Z","semantic":true}
+{"level":"info","ts":1796296208.4917333,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296209.2107947,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296216.4412475,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:09:54Z"}
+{"level":"info","ts":1796296216.4413688,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:09:54Z","event_type":"audit_finished","semantic":true,"duration":"21.692808823s"}
+{"level":"info","ts":1796296216.4433255,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:09:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296216.4866202,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:09:54Z","count of constraints":1}
+{"level":"info","ts":1796296216.486765,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:09:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296216.4959214,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:09:54Z","count of constraints":1}
+{"level":"info","ts":1796296216.4961152,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:09:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296216.5032353,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:09:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296216.6038845,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:09:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296254.7492652,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:10:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296254.9568424,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:10:54Z","semantic":true}
+{"level":"info","ts":1796296262.4316132,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296262.6670108,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296264.9540646,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:10:54Z"}
+{"level":"info","ts":1796296264.955253,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:10:54Z","event_type":"audit_finished","semantic":true,"duration":"10.207487253s"}
+{"level":"info","ts":1796296264.9562862,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:10:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296264.9618688,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:10:54Z","count of constraints":1}
+{"level":"info","ts":1796296264.9643052,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:10:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296264.977948,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:10:54Z","count of constraints":1}
+{"level":"info","ts":1796296264.9819767,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:10:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296264.9940042,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:10:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296265.1517239,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:10:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296314.7503486,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:11:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296314.8128102,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:11:54Z","semantic":true}
+{"level":"info","ts":1796296314.8944876,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296315.1940744,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296316.4732761,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:11:54Z"}
+{"level":"info","ts":1796296316.4741979,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:11:54Z","event_type":"audit_finished","semantic":true,"duration":"1.725853661s"}
+{"level":"info","ts":1796296316.474691,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:11:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296316.4812198,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:11:54Z","count of constraints":1}
+{"level":"info","ts":1796296316.4813948,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:11:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296316.4849555,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:11:54Z","count of constraints":1}
+{"level":"info","ts":1796296316.4857366,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:11:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296316.4886827,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:11:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296316.5160277,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:11:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296374.7489202,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:12:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296374.8249116,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:12:54Z","semantic":true}
+{"level":"info","ts":1796296376.7730389,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296377.3018715,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296377.7185757,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:12:54Z"}
+{"level":"info","ts":1796296377.7202687,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:12:54Z","event_type":"audit_finished","semantic":true,"duration":"2.972208345s"}
+{"level":"info","ts":1796296377.7211819,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:12:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296377.7455106,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:12:54Z","count of constraints":1}
+{"level":"info","ts":1796296377.7463877,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:12:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296377.7567465,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:12:54Z","count of constraints":1}
+{"level":"info","ts":1796296377.7603345,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:12:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296377.7776065,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:12:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296377.8296103,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:12:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296434.7489388,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:13:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296434.8186991,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:13:54Z","semantic":true}
+{"level":"info","ts":1796296435.2070878,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296435.5921311,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296436.2164752,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:13:54Z"}
+{"level":"info","ts":1796296436.2165573,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:13:54Z","event_type":"audit_finished","semantic":true,"duration":"1.468398678s"}
+{"level":"info","ts":1796296436.216626,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:13:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296436.2204566,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:13:54Z","count of constraints":1}
+{"level":"info","ts":1796296436.2205305,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:13:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296436.2229998,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:13:54Z","count of constraints":1}
+{"level":"info","ts":1796296436.2232664,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:13:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296436.2270968,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:13:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296436.2510386,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:13:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296494.7497134,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:14:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296494.833457,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:14:54Z","semantic":true}
+{"level":"info","ts":1796296495.2732754,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296495.7747304,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296499.216682,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:14:54Z"}
+{"level":"info","ts":1796296499.217108,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:14:54Z","event_type":"audit_finished","semantic":true,"duration":"4.46887559s"}
+{"level":"info","ts":1796296499.2175624,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:14:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296499.2218215,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:14:54Z","count of constraints":1}
+{"level":"info","ts":1796296499.2219005,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:14:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296499.2251556,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:14:54Z","count of constraints":1}
+{"level":"info","ts":1796296499.2254822,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:14:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296499.2297146,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:14:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296499.2757285,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:14:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296554.7500837,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:15:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296554.8119516,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:15:54Z","semantic":true}
+{"level":"info","ts":1796296565.520716,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296565.5957184,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296567.5806541,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:15:54Z"}
+{"level":"info","ts":1796296567.6081893,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:15:54Z","event_type":"audit_finished","semantic":true,"duration":"12.85978759s"}
+{"level":"info","ts":1796296567.661471,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:15:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296567.756438,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:15:54Z","count of constraints":1}
+{"level":"info","ts":1796296567.756669,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:15:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296567.7842734,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:15:54Z","count of constraints":1}
+{"level":"info","ts":1796296567.7844813,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:15:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296567.8182178,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:15:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296567.9573793,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:15:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296614.805785,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:16:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296615.2687817,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:16:54Z","semantic":true}
+{"level":"info","ts":1796296618.554489,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296618.6007867,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296619.215734,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:16:54Z"}
+{"level":"info","ts":1796296619.2161574,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:16:54Z","event_type":"audit_finished","semantic":true,"duration":"4.454284264s"}
+{"level":"info","ts":1796296619.2168717,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:16:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296619.2272246,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:16:54Z","count of constraints":1}
+{"level":"info","ts":1796296619.2272978,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:16:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296619.2510202,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:16:54Z","count of constraints":1}
+{"level":"info","ts":1796296619.2561986,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:16:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296619.2628129,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:16:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296619.3338234,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:16:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296675.7553873,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:17:55Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296676.9054615,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:17:55Z","semantic":true}
+{"level":"info","ts":1796296681.6267283,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296681.7913384,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296681.8320072,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:17:55Z"}
+{"level":"info","ts":1796296681.8322237,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:17:55Z","event_type":"audit_finished","semantic":true,"duration":"6.811650004s"}
+{"level":"info","ts":1796296681.8326688,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:17:55Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296681.8436987,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:17:55Z","count of constraints":1}
+{"level":"info","ts":1796296681.8438225,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:17:55Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296681.8652785,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:17:55Z","count of constraints":1}
+{"level":"info","ts":1796296681.866255,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:17:55Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296681.8765726,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:17:55Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296681.9250557,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:17:55Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296734.7852545,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:18:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296735.5766344,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:18:54Z","semantic":true}
+{"level":"info","ts":1796296740.9878662,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296741.2427497,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296742.878706,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:18:54Z"}
+{"level":"info","ts":1796296742.8789253,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:18:54Z","event_type":"audit_finished","semantic":true,"duration":"8.114811168s"}
+{"level":"info","ts":1796296742.8791373,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:18:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296742.9018712,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:18:54Z","count of constraints":1}
+{"level":"info","ts":1796296742.9024322,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:18:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296742.9107783,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:18:54Z","count of constraints":1}
+{"level":"info","ts":1796296742.9110138,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:18:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296742.9216485,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:18:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296742.949808,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:18:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296794.7473981,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:19:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296794.8197477,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:19:54Z","semantic":true}
+{"level":"info","ts":1796296796.5827425,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296796.8020804,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296796.8946602,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:19:54Z"}
+{"level":"info","ts":1796296796.8947158,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:19:54Z","event_type":"audit_finished","semantic":true,"duration":"2.147795606s"}
+{"level":"info","ts":1796296796.8948228,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:19:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296796.8965409,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:19:54Z","count of constraints":1}
+{"level":"info","ts":1796296796.8965645,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:19:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296796.8979747,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:19:54Z","count of constraints":1}
+{"level":"info","ts":1796296796.8980076,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:19:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296796.8997257,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:19:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296796.9126055,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:19:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296854.7488809,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:20:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296854.7991488,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:20:54Z","semantic":true}
+{"level":"info","ts":1796296856.153855,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296856.4932525,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296858.6395838,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:20:54Z"}
+{"level":"info","ts":1796296858.6404421,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:20:54Z","event_type":"audit_finished","semantic":true,"duration":"3.892192342s"}
+{"level":"info","ts":1796296858.6445673,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:20:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296858.675177,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:20:54Z","count of constraints":1}
+{"level":"info","ts":1796296858.6783574,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:20:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296858.7308233,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:20:54Z","count of constraints":1}
+{"level":"info","ts":1796296858.7310555,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:20:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296858.7376468,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:20:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296858.8069472,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:20:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296914.7601757,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:21:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296919.8897974,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:21:54Z","semantic":true}
+{"level":"info","ts":1796296925.1546493,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296925.2411633,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296925.790731,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:21:54Z"}
+{"level":"info","ts":1796296925.79136,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:21:54Z","event_type":"audit_finished","semantic":true,"duration":"11.033921392s"}
+{"level":"info","ts":1796296925.7918253,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:21:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296925.795514,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:21:54Z","count of constraints":1}
+{"level":"info","ts":1796296925.7958944,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:21:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296925.7980127,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:21:54Z","count of constraints":1}
+{"level":"info","ts":1796296925.798068,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:21:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296925.800714,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:21:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296925.8217719,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:21:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796296974.757862,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:22:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796296977.768409,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:22:54Z","semantic":true}
+{"level":"info","ts":1796296991.770727,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796296994.4678812,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796296998.8321815,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:22:54Z"}
+{"level":"info","ts":1796296998.8323238,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:22:54Z","event_type":"audit_finished","semantic":true,"duration":"24.075771835s"}
+{"level":"info","ts":1796296998.8325708,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:22:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796296998.8350656,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:22:54Z","count of constraints":1}
+{"level":"info","ts":1796296998.8358374,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:22:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796296998.8382213,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:22:54Z","count of constraints":1}
+{"level":"info","ts":1796296998.83883,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:22:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796296998.8471868,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:22:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796296998.9319158,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:22:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796297034.7476027,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:23:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796297034.8023584,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:23:54Z","semantic":true}
+{"level":"info","ts":1796297036.1247938,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796297036.7777653,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796297037.9637117,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:23:54Z"}
+{"level":"info","ts":1796297037.9640076,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:23:54Z","event_type":"audit_finished","semantic":true,"duration":"3.216768888s"}
+{"level":"info","ts":1796297037.9655068,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:23:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796297037.974089,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:23:54Z","count of constraints":1}
+{"level":"info","ts":1796297037.9742587,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:23:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796297037.9772415,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:23:54Z","count of constraints":1}
+{"level":"info","ts":1796297037.9773352,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:23:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796297037.982774,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:23:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796297038.0237367,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:23:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796297094.7476928,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:24:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796297094.795295,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:24:54Z","semantic":true}
+{"level":"info","ts":1796297109.0586836,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796297109.1374173,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796297109.2366922,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:24:54Z"}
+{"level":"info","ts":1796297109.23996,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:24:54Z","event_type":"audit_finished","semantic":true,"duration":"14.492534723s"}
+{"level":"info","ts":1796297109.2436752,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:24:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796297109.2520304,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:24:54Z","count of constraints":1}
+{"level":"info","ts":1796297109.2520874,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:24:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796297109.2632606,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:24:54Z","count of constraints":1}
+{"level":"info","ts":1796297109.2650046,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:24:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796297109.3103404,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:24:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796297109.7760031,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:24:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796297154.747949,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:25:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796297155.1625695,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:25:54Z","semantic":true}
+{"level":"info","ts":1796297157.288613,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796297158.7906103,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796297161.7196283,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:25:54Z"}
+{"level":"info","ts":1796297161.719801,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:25:54Z","event_type":"audit_finished","semantic":true,"duration":"6.972780884s"}
+{"level":"info","ts":1796297161.7200341,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:25:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796297161.7231674,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:25:54Z","count of constraints":1}
+{"level":"info","ts":1796297161.7239664,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:25:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796297161.7258782,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:25:54Z","count of constraints":1}
+{"level":"info","ts":1796297161.7266762,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:25:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796297161.7294807,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:25:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796297161.7578769,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:25:54Z","constraintName":"aegis-unified-image-integrity"}
+{"level":"info","ts":1796297214.7477312,"logger":"controller","msg":"auditing constraints and violations","process":"audit","audit_id":"2026-12-03T11:26:54Z","event_type":"audit_started","semantic":true}
+{"level":"info","ts":1796297214.7857878,"logger":"controller","msg":"Auditing via discovery client","process":"audit","audit_id":"2026-12-03T11:26:54Z","semantic":true}
+{"level":"info","ts":1796297216.835893,"msg":"v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice"}
+{"level":"info","ts":1796297218.5122328,"msg":"v1 ComponentStatus is deprecated in v1.19+"}
+{"level":"info","ts":1796297220.9369473,"logger":"controller","msg":"closing the previous audit reporting thread","process":"audit","audit_id":"2026-12-03T11:26:54Z"}
+{"level":"info","ts":1796297220.9370487,"logger":"controller","msg":"auditing is complete","process":"audit","audit_id":"2026-12-03T11:26:54Z","event_type":"audit_finished","semantic":true,"duration":"6.189864044s"}
+{"level":"info","ts":1796297220.9377222,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:26:54Z","resource kind":"K8sAegisImageIntegrity"}
+{"level":"info","ts":1796297220.9436977,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:26:54Z","count of constraints":1}
+{"level":"info","ts":1796297220.9437566,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:26:54Z","resource kind":"K8sAegisContainerSecurity"}
+{"level":"info","ts":1796297220.9479196,"logger":"controller","msg":"constraint","process":"audit","audit_id":"2026-12-03T11:26:54Z","count of constraints":1}
+{"level":"info","ts":1796297220.9480224,"logger":"controller","msg":"starting update constraints loop","process":"audit","audit_id":"2026-12-03T11:26:54Z","constraints to update":"map[{constraints.gatekeeper.sh K8sAegisContainerSecurity v1beta1  aegis-unified-container-security}:{} {constraints.gatekeeper.sh K8sAegisImageIntegrity v1beta1  aegis-unified-image-integrity}:{}]"}
+{"level":"info","ts":1796297220.9509141,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:26:54Z","constraintName":"aegis-unified-container-security"}
+{"level":"info","ts":1796297220.9744534,"logger":"controller","msg":"updating constraint status","process":"audit","audit_id":"2026-12-03T11:26:54Z","constraintName":"aegis-unified-image-integrity"}
+
+===== WEBHOOK FAILURE POLICIES =====
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"admissionregistration.k8s.io/v1","kind":"ValidatingWebhookConfiguration","metadata":{"annotations":{},"labels":{"gatekeeper.sh/system":"yes"},"name":"gatekeeper-validating-webhook-configuration"},"webhooks":[{"admissionReviewVersions":["v1","v1beta1"],"clientConfig":{"service":{"name":"gatekeeper-webhook-service","namespace":"gatekeeper-system","path":"/v1/admit"}},"failurePolicy":"Ignore","matchPolicy":"Exact","name":"validation.gatekeeper.sh","namespaceSelector":{"matchExpressions":[{"key":"admission.gatekeeper.sh/ignore","operator":"DoesNotExist"},{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["gatekeeper-system"]}]},"rules":[{"apiGroups":["*"],"apiVersions":["*"],"operations":["CREATE","UPDATE"],"resources":["*","pods/ephemeralcontainers","pods/exec","pods/log","pods/eviction","pods/portforward","pods/proxy","pods/attach","pods/binding","pods/resize","deployments/scale","replicasets/scale","statefulsets/scale","replicationcontrollers/scale","services/proxy","nodes/proxy","services/status"]}],"sideEffects":"None","timeoutSeconds":3},{"admissionReviewVersions":["v1","v1beta1"],"clientConfig":{"service":{"name":"gatekeeper-webhook-service","namespace":"gatekeeper-system","path":"/v1/admitlabel"}},"failurePolicy":"Fail","matchPolicy":"Exact","name":"check-ignore-label.gatekeeper.sh","namespaceSelector":{"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["gatekeeper-system"]}]},"rules":[{"apiGroups":[""],"apiVersions":["*"],"operations":["CREATE","UPDATE"],"resources":["namespaces"]}],"sideEffects":"None","timeoutSeconds":3}]}
+  creationTimestamp: "2026-11-17T18:25:40Z"
+  generation: 2
+  labels:
+    gatekeeper.sh/system: "yes"
+  name: gatekeeper-validating-webhook-configuration
+  resourceVersion: "253676"
+  uid: e3370af2-9b22-484d-986b-7886ccad6aa2
+webhooks:
+- admissionReviewVersions:
+  - v1
+  - v1beta1
+  clientConfig:
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNVENDQWhtZ0F3SUJBZ0lCQURBTkJna3Foa2lHOXcwQkFRc0ZBREF0TVJNd0VRWURWUVFLRXdwbllYUmwKYTJWbGNHVnlNUll3RkFZRFZRUURFdzFuWVhSbGEyVmxjR1Z5TFdOaE1CNFhEVEkyTVRFeE56RTNORE16TVZvWApEVE0yTVRFeE5ERTRORE16TVZvd0xURVRNQkVHQTFVRUNoTUtaMkYwWld0bFpYQmxjakVXTUJRR0ExVUVBeE1OCloyRjBaV3RsWlhCbGNpMWpZVENDQVNJd0RRWUpLb1pJaHZjTkFRRUJCUUFEZ2dFUEFEQ0NBUW9DZ2dFQkFMeWQKSDF2c0dPcGgwSlVwNEZDQUlaWSs4aTRSWnQ5cUVqTDNOcTdQRzFpTGNiNElEb3pmSzZHTTMzUlYydTZ2akRoMQpNd0N2djB3S0dhZjAzdG9mSngvTkh0YU5mTDZCZ0RmamZzRzJVS2FiaWZWYVZuanZmWUZrR3pCSEpZMUxscmg1CmxHQmsrZ1lSM3p3S3B1bWJ2R2J1dC83K0lKZ1BJVTZnYS9JQ3FWM09lN1hUWGs5T1N0c0FRM3orUHdGcm5ydVQKZXZQakwxV2R3SmRRaFg2eTcrNmsvR1RqRUhETFFRNlU0Sms2VGVlU0t2VzJkR0lNYml0dXNFY2RFRUpkdFgrMgptVTMyWHZXd2gyL1ZzVWlsLzltZzNjWTQ3TWY1YlU5NVR6OHNFdFAwMDROKzZBYzJNblRJbVdFNUtHYWIyNHJBCk9ValV1andSVGgwNXpCYUhtNkVDQXdFQUFhTmNNRm93RGdZRFZSMFBBUUgvQkFRREFnS2tNQThHQTFVZEV3RUIKL3dRRk1BTUJBZjh3SFFZRFZSME9CQllFRkplVGVqR1ZIdW01TU1QUXBZMkVnelMzVExVbE1CZ0dBMVVkRVFRUgpNQStDRFdkaGRHVnJaV1Z3WlhJdFkyRXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBSVNkY3hDSitEZ1BKK0NDCnpRTlYrcWxLNWdta09nVFZmVWF6b1FKMnlQNks1d0Z0cWU0TmwzVVRTM1FnbWlSS1k1c0oyVWVlMmY1VVdoeEcKTkxNaTdDbm9obUwrL1NqenlpK28zUSs4REZWeGpFMWFZenpSUVhsS21kTnZaRjNEQksvaDVSQTRlSnBTNlUvdQp6cHMyNUlrcTYwUXBzQ09jaENPdGEwcjUwUVBUbXNwSHVKNk1IQlpXSElPNzB2eHQyc3hYT2Y3bFN0S0NhUlh5CkJzQjR5TWI4RHVvRWRERUw1ZkZFNWE4dE5RZGVZaWlwVTNTKzM5TUdLWmFucWhTQjFjcGw0eXk2NHhnM1Q3Y0cKaFJoeWRjVTFOUElsVFY5YVNBMGJaZGNVSGJJTXBrbzVXUlIwSldGL3lUbmdHY1BtdXhJK1VDS3NTa3FLQnJtZApGWDk2ODA4PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    service:
+      name: gatekeeper-webhook-service
+      namespace: gatekeeper-system
+      path: /v1/admit
+      port: 443
+  failurePolicy: Ignore
+  matchPolicy: Exact
+  name: validation.gatekeeper.sh
+  namespaceSelector:
+    matchExpressions:
+    - key: admission.gatekeeper.sh/ignore
+      operator: DoesNotExist
+    - key: kubernetes.io/metadata.name
+      operator: NotIn
+      values:
+      - gatekeeper-system
+  objectSelector: {}
+  rules:
+  - apiGroups:
+    - '*'
+    apiVersions:
+    - '*'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - '*'
+    - pods/ephemeralcontainers
+    - pods/exec
+    - pods/log
+    - pods/eviction
+    - pods/portforward
+    - pods/proxy
+    - pods/attach
+    - pods/binding
+    - pods/resize
+    - deployments/scale
+    - replicasets/scale
+    - statefulsets/scale
+    - replicationcontrollers/scale
+    - services/proxy
+    - nodes/proxy
+    - services/status
+    scope: '*'
+  sideEffects: None
+  timeoutSeconds: 3
+- admissionReviewVersions:
+  - v1
+  - v1beta1
+  clientConfig:
+    caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURNVENDQWhtZ0F3SUJBZ0lCQURBTkJna3Foa2lHOXcwQkFRc0ZBREF0TVJNd0VRWURWUVFLRXdwbllYUmwKYTJWbGNHVnlNUll3RkFZRFZRUURFdzFuWVhSbGEyVmxjR1Z5TFdOaE1CNFhEVEkyTVRFeE56RTNORE16TVZvWApEVE0yTVRFeE5ERTRORE16TVZvd0xURVRNQkVHQTFVRUNoTUtaMkYwWld0bFpYQmxjakVXTUJRR0ExVUVBeE1OCloyRjBaV3RsWlhCbGNpMWpZVENDQVNJd0RRWUpLb1pJaHZjTkFRRUJCUUFEZ2dFUEFEQ0NBUW9DZ2dFQkFMeWQKSDF2c0dPcGgwSlVwNEZDQUlaWSs4aTRSWnQ5cUVqTDNOcTdQRzFpTGNiNElEb3pmSzZHTTMzUlYydTZ2akRoMQpNd0N2djB3S0dhZjAzdG9mSngvTkh0YU5mTDZCZ0RmamZzRzJVS2FiaWZWYVZuanZmWUZrR3pCSEpZMUxscmg1CmxHQmsrZ1lSM3p3S3B1bWJ2R2J1dC83K0lKZ1BJVTZnYS9JQ3FWM09lN1hUWGs5T1N0c0FRM3orUHdGcm5ydVQKZXZQakwxV2R3SmRRaFg2eTcrNmsvR1RqRUhETFFRNlU0Sms2VGVlU0t2VzJkR0lNYml0dXNFY2RFRUpkdFgrMgptVTMyWHZXd2gyL1ZzVWlsLzltZzNjWTQ3TWY1YlU5NVR6OHNFdFAwMDROKzZBYzJNblRJbVdFNUtHYWIyNHJBCk9ValV1andSVGgwNXpCYUhtNkVDQXdFQUFhTmNNRm93RGdZRFZSMFBBUUgvQkFRREFnS2tNQThHQTFVZEV3RUIKL3dRRk1BTUJBZjh3SFFZRFZSME9CQllFRkplVGVqR1ZIdW01TU1QUXBZMkVnelMzVExVbE1CZ0dBMVVkRVFRUgpNQStDRFdkaGRHVnJaV1Z3WlhJdFkyRXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBSVNkY3hDSitEZ1BKK0NDCnpRTlYrcWxLNWdta09nVFZmVWF6b1FKMnlQNks1d0Z0cWU0TmwzVVRTM1FnbWlSS1k1c0oyVWVlMmY1VVdoeEcKTkxNaTdDbm9obUwrL1NqenlpK28zUSs4REZWeGpFMWFZenpSUVhsS21kTnZaRjNEQksvaDVSQTRlSnBTNlUvdQp6cHMyNUlrcTYwUXBzQ09jaENPdGEwcjUwUVBUbXNwSHVKNk1IQlpXSElPNzB2eHQyc3hYT2Y3bFN0S0NhUlh5CkJzQjR5TWI4RHVvRWRERUw1ZkZFNWE4dE5RZGVZaWlwVTNTKzM5TUdLWmFucWhTQjFjcGw0eXk2NHhnM1Q3Y0cKaFJoeWRjVTFOUElsVFY5YVNBMGJaZGNVSGJJTXBrbzVXUlIwSldGL3lUbmdHY1BtdXhJK1VDS3NTa3FLQnJtZApGWDk2ODA4PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    service:
+      name: gatekeeper-webhook-service
+      namespace: gatekeeper-system
+      path: /v1/admitlabel
+      port: 443
+  failurePolicy: Fail
+  matchPolicy: Exact
+  name: check-ignore-label.gatekeeper.sh
+  namespaceSelector:
+    matchExpressions:
+    - key: kubernetes.io/metadata.name
+      operator: NotIn
+      values:
+      - gatekeeper-system
+  objectSelector: {}
+  rules:
+  - apiGroups:
+    - ""
+    apiVersions:
+    - '*'
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - namespaces
+    scope: '*'
+  sideEffects: None
+  timeoutSeconds: 3
+
+===== CURRENT POD SECURITY LABELS =====
+NAME                   STATUS   AGE   LABELS
+aegis-unified-policy   Active   15d   aegis.security/policy-profile=unified,kubernetes.io/metadata.name=aegis-unified-policy,pod-security.kubernetes.io/audit-version=v1.33,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/enforce-version=v1.33,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn-version=v1.33,pod-security.kubernetes.io/warn=restricted
+aegis-policy-test      Active   17h   kubernetes.io/metadata.name=aegis-policy-test

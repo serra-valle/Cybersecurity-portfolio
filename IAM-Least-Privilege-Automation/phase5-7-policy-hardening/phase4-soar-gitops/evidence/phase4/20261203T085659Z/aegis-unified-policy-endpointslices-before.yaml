@@ -1,0 +1,85 @@
+apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.240.39.125
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: aegis-phase4-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: aegis-unified-isolation-peer-9c5497fcb-kvbds
+      namespace: aegis-unified-policy
+      uid: 96c704bd-ff07-4b04-96e3-1b29b7f634e6
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-03T08:47:44Z"
+    creationTimestamp: "2026-12-03T08:41:33Z"
+    generateName: aegis-unified-isolation-peer-
+    generation: 2
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: aegis-unified-isolation-peer
+    name: aegis-unified-isolation-peer-8mpsl
+    namespace: aegis-unified-policy
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: aegis-unified-isolation-peer
+      uid: 61938e13-b1b7-46ef-b679-e0a72ea39cc3
+    resourceVersion: "433524"
+    uid: 28c9249a-9b27-42d7-9c37-46133c4354a1
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.240.39.126
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: aegis-phase4-lab-control-plane
+    targetRef:
+      kind: Pod
+      name: aegis-unified-isolation-target-569447dcdf-7lvgs
+      namespace: aegis-unified-policy
+      uid: 2070f386-07b8-4f2e-b082-2c45dcf52439
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-03T08:47:44Z"
+    creationTimestamp: "2026-12-03T08:41:33Z"
+    generateName: aegis-unified-isolation-target-
+    generation: 2
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: aegis-unified-isolation-target
+    name: aegis-unified-isolation-target-jk8tr
+    namespace: aegis-unified-policy
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: aegis-unified-isolation-target
+      uid: db36086b-3140-45c5-91d9-6e1b4554087b
+    resourceVersion: "433522"
+    uid: 2b60e2fd-ab73-459a-937c-7a1f3fed43f9
+  ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""

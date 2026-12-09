@@ -1,0 +1,178 @@
+name: Phase 4 Security CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - aegis-phase4-remediation-20261202
+      - aegis-phase4-james-remediation-20261207
+  pull_request:
+    branches:
+      - main
+      - aegis-phase4-remediation-20261202
+      - aegis-phase4-james-remediation-20261207
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Tests, validation and container build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops/app/requirements-test.lock
+
+      - name: Install hash-locked test dependencies
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          python -m pip install --require-hashes \
+            -r app/requirements-test.lock
+          python -m pip install --require-hashes \
+            -r collectors/requirements.lock
+          python -m pip check
+
+      - name: Verify runtime requirements match the hash-locked install set
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from pip._vendor.packaging.requirements import Requirement
+          from pip._vendor.packaging.version import Version
+          import re
+
+          requirements = Path("app/requirements.txt").read_text(encoding="utf-8").splitlines()
+          lock = Path("app/requirements.lock").read_text(encoding="utf-8")
+          locked = {
+              name.lower().replace("_", "-"): Version(version)
+              for name, version in re.findall(
+                  r"(?m)^([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_-]*)",
+                  lock,
+              )
+          }
+
+          checked = 0
+          for line in requirements:
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              requirement = Requirement(line)
+              name = requirement.name.lower().replace("_", "-")
+              version = locked.get(name)
+              if version is None or (requirement.specifier and version not in requirement.specifier):
+                  raise SystemExit(
+                      f"Runtime requirement is missing or incompatible in requirements.lock: "
+                      f"{requirement}; locked={version}"
+                  )
+              checked += 1
+
+          if not checked:
+              raise SystemExit("No runtime requirements were checked")
+          print(f"PASS: {checked} direct runtime requirements are present and compatible")
+          PY
+
+      - name: Run application test suite
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          PYTHONPATH="$PWD/app" python -m unittest discover \
+            -s app/tests -v
+          PYTHONPATH="$PWD:$PWD/app" python -m unittest discover \
+            -s collectors/tests -v
+
+      - name: Compile Python components
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          python -m compileall -q app/aegis_soar app/tests
+          python -m py_compile \
+            wazuh/active-response/aegis-soar-active-response.py \
+            wazuh/active-response/aegis-soar-dispatcher.py
+
+      - name: Validate YAML syntax
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          roots = [Path("platform/kubernetes"), Path("platform/calico")]
+          files = sorted(
+              path for root in roots
+              for path in root.rglob("*")
+              if path.is_file() and path.suffix in {".yaml", ".yml"}
+          )
+
+          if not files:
+              raise SystemExit("No Kubernetes or Calico YAML files found")
+
+          errors = []
+          for path in files:
+              try:
+                  with path.open(encoding="utf-8") as stream:
+                      list(yaml.safe_load_all(stream))
+                  print(f"PASS {path}")
+              except Exception as exc:
+                  errors.append(f"{path}: {exc}")
+
+          if errors:
+              raise SystemExit("\n".join(errors))
+
+          print(f"Validated {len(files)} YAML files")
+          PY
+
+      - name: Verify Gatekeeper v3.23.1 manifest integrity
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          curl -fsSL \
+            https://raw.githubusercontent.com/open-policy-agent/gatekeeper/v3.23.1/deploy/gatekeeper.yaml \
+            -o "$RUNNER_TEMP/gatekeeper-v3.23.1.yaml"
+          echo "3c178abe6de4dcdcd2810c2945468a0d7a15ccf0036e324b73308643e94d6f72  $RUNNER_TEMP/gatekeeper-v3.23.1.yaml" \
+            | sha256sum --check
+
+      - name: Install and verify Kubeconform
+        run: |
+          curl -fsSL \
+            https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            -o "$RUNNER_TEMP/kubeconform-linux-amd64.tar.gz"
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  $RUNNER_TEMP/kubeconform-linux-amd64.tar.gz" \
+            | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/kubeconform"
+          tar -xzf "$RUNNER_TEMP/kubeconform-linux-amd64.tar.gz" \
+            -C "$RUNNER_TEMP/kubeconform" kubeconform
+          echo "$RUNNER_TEMP/kubeconform" >> "$GITHUB_PATH"
+
+      - name: Validate Kubernetes resource schemas
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          find platform/kubernetes platform/calico -type f \
+            \( -name '*.yaml' -o -name '*.yml' \) -print0 \
+            | xargs -0 kubeconform \
+                -strict \
+                -summary \
+                -ignore-missing-schemas \
+                -kubernetes-version 1.37.0
+
+      - name: Build pinned SOAR container
+        working-directory: IAM-Least-Privilege-Automation/phase5-7-policy-hardening/phase4-soar-gitops
+        run: |
+          docker build \
+            --pull \
+            --build-arg VCS_REF="${GITHUB_SHA}" \
+            --tag aegis-soar:ci \
+            .

@@ -1,0 +1,223 @@
+PHASE 4 REQUIRED EVIDENCE INVENTORY
+UTC=2026-12-03T11:24:33Z
+CONTEXT=kind-aegis-phase4-lab
+
+===== CLUSTER =====
+Kubernetes control plane is running at https://127.0.0.1:34859
+CoreDNS is running at https://127.0.0.1:34859/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+NAME                             STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION          CONTAINER-RUNTIME
+aegis-phase4-lab-control-plane   Ready    control-plane   35d   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.12.25-arm64 (arm64)   containerd://2.3.4
+
+===== GATEKEEPER WORKLOADS =====
+NAME                                            READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                               SELECTOR
+deployment.apps/gatekeeper-audit                1/1     1            1           15d   manager      openpolicyagent/gatekeeper:v3.23.1   control-plane=audit-controller,gatekeeper.sh/operation=audit,gatekeeper.sh/system=yes
+deployment.apps/gatekeeper-controller-manager   3/3     3            3           15d   manager      openpolicyagent/gatekeeper:v3.23.1   control-plane=controller-manager,gatekeeper.sh/operation=webhook,gatekeeper.sh/system=yes
+
+NAME                                                 READY   STATUS    RESTARTS       AGE   IP              NODE                             NOMINATED NODE   READINESS GATES
+pod/gatekeeper-audit-57879b64fd-j5wdl                1/1     Running   13 (17h ago)   15d   10.240.39.110   aegis-phase4-lab-control-plane   <none>           <none>
+pod/gatekeeper-controller-manager-7df87b5df7-fnmlj   1/1     Running   16 (17h ago)   15d   10.240.39.108   aegis-phase4-lab-control-plane   <none>           <none>
+pod/gatekeeper-controller-manager-7df87b5df7-nzfcd   1/1     Running   16 (89m ago)   15d   10.240.39.111   aegis-phase4-lab-control-plane   <none>           <none>
+pod/gatekeeper-controller-manager-7df87b5df7-wc9fh   1/1     Running   16 (90m ago)   15d   10.240.39.107   aegis-phase4-lab-control-plane   <none>           <none>
+
+NAME                                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/gatekeeper-webhook-service   ClusterIP   10.96.143.99   <none>        443/TCP   15d   control-plane=controller-manager,gatekeeper.sh/operation=webhook,gatekeeper.sh/system=yes
+
+===== GATEKEEPER CONSTRAINT API RESOURCES =====
+NAME                        SHORTNAMES   APIVERSION                          NAMESPACED   KIND
+k8saegiscontainersecurity                constraints.gatekeeper.sh/v1beta1   false        K8sAegisContainerSecurity
+k8saegisimageintegrity                   constraints.gatekeeper.sh/v1beta1   false        K8sAegisImageIntegrity
+
+===== LIVE GATEKEEPER CONSTRAINT SNAPSHOTS =====
+--- k8saegiscontainersecurity.constraints.gatekeeper.sh ---
+apiVersion: v1
+items:
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sAegisContainerSecurity
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sAegisContainerSecurity","metadata":{"annotations":{},"name":"aegis-unified-container-security"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]}],"namespaces":["aegis-unified-policy"]}}}
+    creationTimestamp: "2026-11-17T18:54:49Z"
+    generation: 1
+    name: aegis-unified-container-security
+    resourceVersion: "449500"
+    uid: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+  spec:
+    enforcementAction: deny
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      namespaces:
+      - aegis-unified-policy
+  status:
+    auditTimestamp: "2026-12-03T11:23:54Z"
+    byPod:
+    - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 1
+        state: error
+      id: gatekeeper-audit-57879b64fd-j5wdl
+      observedGeneration: 1
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-fnmlj
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-nzfcd
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 1c966fb9-dad9-4eb1-a8d5-1a01203a40a6
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-wc9fh
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+kind: List
+metadata:
+  resourceVersion: ""
+--- k8saegisimageintegrity.constraints.gatekeeper.sh ---
+apiVersion: v1
+items:
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sAegisImageIntegrity
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sAegisImageIntegrity","metadata":{"annotations":{},"name":"aegis-unified-image-integrity"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]}],"namespaces":["aegis-unified-policy"]}}}
+    creationTimestamp: "2026-11-17T18:54:49Z"
+    generation: 1
+    name: aegis-unified-image-integrity
+    resourceVersion: "449499"
+    uid: 8ed5e598-f974-4887-b070-dc73b78d1d86
+  spec:
+    enforcementAction: deny
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      namespaces:
+      - aegis-unified-policy
+  status:
+    auditTimestamp: "2026-12-03T11:23:54Z"
+    byPod:
+    - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 1
+        state: error
+      id: gatekeeper-audit-57879b64fd-j5wdl
+      observedGeneration: 1
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-fnmlj
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-nzfcd
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 8ed5e598-f974-4887-b070-dc73b78d1d86
+      enforced: true
+      id: gatekeeper-controller-manager-7df87b5df7-wc9fh
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+kind: List
+metadata:
+  resourceVersion: ""
+
+===== NAMESPACE POD SECURITY LABELS =====
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Namespace","metadata":{"annotations":{},"labels":{"aegis.security/policy-profile":"unified","pod-security.kubernetes.io/audit":"restricted","pod-security.kubernetes.io/audit-version":"v1.33","pod-security.kubernetes.io/enforce":"restricted","pod-security.kubernetes.io/enforce-version":"v1.33","pod-security.kubernetes.io/warn":"restricted","pod-security.kubernetes.io/warn-version":"v1.33"},"name":"aegis-unified-policy"}}
+    creationTimestamp: "2026-11-17T18:54:48Z"
+    labels:
+      aegis.security/policy-profile: unified
+      kubernetes.io/metadata.name: aegis-unified-policy
+      pod-security.kubernetes.io/audit: restricted
+      pod-security.kubernetes.io/audit-version: v1.33
+      pod-security.kubernetes.io/enforce: restricted
+      pod-security.kubernetes.io/enforce-version: v1.33
+      pod-security.kubernetes.io/warn: restricted
+      pod-security.kubernetes.io/warn-version: v1.33
+    name: aegis-unified-policy
+    resourceVersion: "255209"
+    uid: 2c470455-5fd5-413f-a5b9-f7d56f7081fb
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    creationTimestamp: "2026-12-02T18:02:03Z"
+    labels:
+      kubernetes.io/metadata.name: aegis-policy-test
+    name: aegis-policy-test
+    resourceVersion: "422503"
+    uid: 99d5ee32-da12-4cfc-9b0b-31512eaf838d
+  spec:
+    finalizers:
+    - kubernetes
+  status:
+    phase: Active
+kind: List
+metadata:
+  resourceVersion: ""
+
+===== PHASE 4 ADMISSION FIXTURES =====
+platform/kubernetes/unified-gatekeeper-constraints.yaml
+platform/kubernetes/unified-policy-test/positive-pod.yaml
+
+===== PHASE 4 POLICY MANIFESTS =====
+platform/kubernetes/calico-acceptance-workloads.yaml
+platform/kubernetes/calico-unified-acceptance.yaml
+platform/kubernetes/calico-unified-acceptance.yaml.pre-readonly-rootfs
+platform/kubernetes/gatekeeper-audit-reader-rbac.yaml
+platform/kubernetes/quarantine-network-policies.yaml
+platform/kubernetes/unified-gatekeeper-constraints.yaml
+platform/kubernetes/unified-policy-test/negative-gatekeeper-image.yaml
+platform/kubernetes/unified-policy-test/negative-gatekeeper-readonly.yaml

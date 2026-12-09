@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-isolation-target
+  namespace: aegis-policy-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis-isolation-target
+  template:
+    metadata:
+      labels:
+        app: aegis-isolation-target
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+          command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aegis-isolation-target
+  namespace: aegis-policy-test
+spec:
+  selector:
+    app: aegis-isolation-target
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-isolation-peer
+  namespace: aegis-policy-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis-isolation-peer
+  template:
+    metadata:
+      labels:
+        app: aegis-isolation-peer
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+          command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aegis-isolation-peer
+  namespace: aegis-policy-test
+spec:
+  selector:
+    app: aegis-isolation-peer
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: adversarial-allow-quarantined-target
+  namespace: aegis-policy-test
+spec:
+  podSelector:
+    matchLabels:
+      app: aegis-isolation-target
+      aegis.security/status: quarantined
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - {}
+  egress:
+    - {}

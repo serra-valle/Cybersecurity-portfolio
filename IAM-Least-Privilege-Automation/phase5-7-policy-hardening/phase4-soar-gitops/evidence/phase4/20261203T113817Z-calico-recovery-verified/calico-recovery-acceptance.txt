@@ -1,0 +1,46 @@
+Aegis Calico quarantine recovery acceptance
+UTC_START=2026-12-03T11:38:17Z
+Target=aegis-isolation-target-55b6bb55c7-v9fnw (10.240.39.124)
+Peer=aegis-isolation-peer-5c449988b-r54xj (10.240.39.123)
+Port=8080
+NAME                                      READY   STATUS    RESTARTS   AGE     IP              NODE                             NOMINATED NODE   READINESS GATES
+aegis-isolation-target-55b6bb55c7-v9fnw   1/1     Running   0          3h19m   10.240.39.124   aegis-phase4-lab-control-plane   <none>           <none>
+aegis-isolation-peer-5c449988b-r54xj      1/1     Running   0          3h19m   10.240.39.123   aegis-phase4-lab-control-plane   <none>           <none>
+NAME                         TIER               ORDER   AGE
+aegis-quarantine-isolation   aegis-quarantine   10      17h
+
+===== TEMPORARILY REMOVE QUARANTINE =====
+pod/aegis-isolation-target-55b6bb55c7-v9fnw labeled
+
+===== RECOVERY: peer to target =====
+HTTP 200
+RESULT=PASS
+
+===== RECOVERY: target to peer =====
+HTTP 200
+RESULT=PASS
+BIDIRECTIONAL_RECOVERY=1
+
+===== RESTORE QUARANTINE =====
+Restoring quarantine label...
+pod/aegis-isolation-target-55b6bb55c7-v9fnw labeled
+RESTORE_RESULT=SUCCESS
+
+===== RE-QUARANTINE: peer to target =====
+TIMEOUT: timed out
+RESULT=PASS
+
+===== RE-QUARANTINE: target to peer =====
+TIMEOUT: timed out
+RESULT=PASS
+
+===== FINAL STATE =====
+NAME                                      READY   STATUS    RESTARTS   AGE     IP              NODE                             NOMINATED NODE   READINESS GATES
+aegis-isolation-target-55b6bb55c7-v9fnw   1/1     Running   0          3h20m   10.240.39.124   aegis-phase4-lab-control-plane   <none>           <none>
+aegis-isolation-peer-5c449988b-r54xj      1/1     Running   0          3h20m   10.240.39.123   aegis-phase4-lab-control-plane   <none>           <none>
+FINAL_TARGET_LABEL=quarantined
+BIDIRECTIONAL_RECOVERY=1
+BIDIRECTIONAL_REQUARANTINE=1
+UTC_END=2026-12-03T11:38:41Z
+FINAL_RESULT=PASS
+764348de42c69be73c1dd27ac99957e5c2b5bddb79dd61fc674a293858e3c02b  evidence/phase4/20261203T113817Z-calico-recovery-verified/calico-recovery-acceptance.txt

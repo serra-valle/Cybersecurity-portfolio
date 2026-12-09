@@ -1,0 +1,122 @@
+Aegis Calico quarantine direct-IP acceptance
+UTC: 2026-12-03T08:37:23Z
+=== Preconditions ===
+NAME                         TIER               ORDER   AGE
+aegis-quarantine-isolation   aegis-quarantine   10      14h
+NAME                                   POD-SELECTOR                                                        AGE
+adversarial-allow-quarantined-pod      aegis.security/status=quarantined,app=aegis-quarantine-acceptance   32m
+adversarial-allow-quarantined-target   aegis.security/status=quarantined,app=aegis-isolation-target        18m
+NAME                                      READY   STATUS    RESTARTS   AGE   IP              NODE                             NOMINATED NODE   READINESS GATES
+aegis-isolation-peer-5c449988b-r54xj      1/1     Running   0          18m   10.240.39.123   aegis-phase4-lab-control-plane   <none>           <none>
+aegis-isolation-target-55b6bb55c7-v9fnw   1/1     Running   0          18m   10.240.39.124   aegis-phase4-lab-control-plane   <none>           <none>
+quarantine-target                         1/1     Running   0          14h   10.240.39.121   aegis-phase4-lab-control-plane   <none>           <none>
+test-peer                                 1/1     Running   0          14h   10.240.39.122   aegis-phase4-lab-control-plane   <none>           <none>
+=== Remove quarantine label ===
+pod/aegis-isolation-target-55b6bb55c7-v9fnw unlabeled
+=== Positive control: peer to target ===
+HTTP 200
+=== Positive control: target to peer ===
+HTTP 200
+=== Apply quarantine label ===
+pod/aegis-isolation-target-55b6bb55c7-v9fnw labeled
+=== Negative control: peer to quarantined target ===
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/local/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/usr/local/lib/python3.12/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1386, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error timed out>
+command terminated with exit code 1
+PASS: connection blocked
+=== Negative control: quarantined target to peer ===
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/local/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/usr/local/lib/python3.12/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1386, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error timed out>
+command terminated with exit code 1
+PASS: connection blocked
+=== Final state ===
+NAME                                      READY   STATUS    RESTARTS   AGE   IP              NODE                             NOMINATED NODE   READINESS GATES   STATUS
+aegis-isolation-peer-5c449988b-r54xj      1/1     Running   0          19m   10.240.39.123   aegis-phase4-lab-control-plane   <none>           <none>            
+aegis-isolation-target-55b6bb55c7-v9fnw   1/1     Running   0          19m   10.240.39.124   aegis-phase4-lab-control-plane   <none>           <none>            quarantined
+quarantine-target                         1/1     Running   0          14h   10.240.39.121   aegis-phase4-lab-control-plane   <none>           <none>            quarantined
+test-peer                                 1/1     Running   0          14h   10.240.39.122   aegis-phase4-lab-control-plane   <none>           <none>            
+RESULT: PASS

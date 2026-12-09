@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aegis-soar-ingress-restrict
+  namespace: aegis-soar-system
+  labels:
+    app.kubernetes.io/name: aegis-soar
+    app.kubernetes.io/component: network-boundary
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: aegis-soar
+  policyTypes:
+    - Ingress
+  # Deliberately no ingress rules: ordinary Pod-to-Pod ingress is denied.
+  # The documented Wazuh path reaches the Service through a loopback-bound
+  # kubectl port-forward. Kubernetes NetworkPolicy does not provide a portable
+  # selector for a host-process source; node-originated traffic may be exempt
+  # from policy enforcement. Keep the port-forward bound to 127.0.0.1 and do
+  # not expose the Service through NodePort, LoadBalancer or Ingress.
+  ingress: []
