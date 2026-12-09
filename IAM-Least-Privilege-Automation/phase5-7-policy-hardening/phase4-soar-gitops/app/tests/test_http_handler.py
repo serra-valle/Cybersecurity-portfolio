@@ -132,7 +132,7 @@ class HTTPHandlerTests(unittest.TestCase):
             self.secret_path,
             max_request_bytes=1024,
         )
-        client = TestClient(create_app(settings, object(), object()))
+        client = ASGISyncClient(create_app(settings, object(), object()))
         try:
             response = client.post(
                 "/v1/alerts",
@@ -209,7 +209,7 @@ class HTTPHandlerTests(unittest.TestCase):
             self.secret_path,
             network_policy_enforcement_confirmed=False,
         )
-        client = TestClient(create_app(settings, object(), object()))
+        client = ASGISyncClient(create_app(settings, object(), object()))
         try:
             response = client.get("/readyz")
             self.assertEqual(response.status_code, 503)
