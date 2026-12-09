@@ -2,14 +2,14 @@
 
 **Repository:** [Cybersecurity-portfolio](https://github.com/serra-valle/Cybersecurity-portfolio)  
 **Branch:** [aegis-phase4-james-remediation-20261207](https://github.com/serra-valle/Cybersecurity-portfolio/tree/aegis-phase4-james-remediation-20261207)  
-**Latest recorded commit:** [cd784aa](https://github.com/serra-valle/Cybersecurity-portfolio/commit/cd784aa5b4a58453a69776b68492090ac4ed1fee)  
+**Latest remediation commit:** [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889)  
 **Status:** Implementation complete; operational acceptance pending.
 
 ## Overview
 
 Phase 4 implements a controlled Kubernetes response path, Gatekeeper audit-event export, and declarative security-policy enforcement. The work includes a FastAPI SOAR service, Wazuh Active Response components, a Gatekeeper audit exporter, Calico quarantine policy, unified Kubernetes Pod Security Admission (PSS) and Gatekeeper controls, and CI validation.
 
-James reviewed the implementation and accepted Phase 4 as implementation-complete, with operational acceptance still pending.
+James's written review records: **“Accepted for implementation scope. Operational acceptance remains pending per your own acceptance matrix, and is conditional on items 1 and 2 above being resolved.”** This is implementation-scope acceptance only, not operational acceptance.
 
 ## Architecture
 
@@ -82,8 +82,10 @@ The latest recorded commit is `cd784aa5b4a58453a69776b68492090ac4ed1fee`.
 
 | Workflow | Run | Result |
 |---|---|---|
-| Aegis Phase 4 Validation | [47813992436](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47813992436) | Failed overall. Unified PSS/Gatekeeper admission matrix passed; SOAR test import failed because the test environment lacks `httpx2`. Image job was skipped. |
-| Phase 4 Security CI | [47813992567](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47813992567) | Failed at the runtime-requirements/hash-lock consistency check. Subsequent checks were skipped. |
+| Aegis Phase 4 Validation | [47820516369](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516369) | Pre-fix run: admission matrix passed; one SOAR test import failed because Starlette TestClient required `httpx2`; image job skipped. |
+| Phase 4 Security CI | [47820516306](https://github.com/serra-valle/Cybersecurity-portfolio/actions/runs/47820516306) | Pre-fix run: hash-locked installs passed, but the verifier stopped because `packaging` was not installed. It did not establish a requirements-lock mismatch. |
+
+Corrections are committed after these diagnostic runs: [e3c72d4](https://github.com/serra-valle/Cybersecurity-portfolio/commit/e3c72d484a712494645c661870d3115cdd12bc44) changes the test harness to HTTPX ASGITransport using the existing locked `httpx` dependency; [59d92ca](https://github.com/serra-valle/Cybersecurity-portfolio/commit/59d92cafe6d7f0e3db866427aeb9541ddb748889) uses pip-vendored packaging in the runtime lock verifier. Revalidation of both workflows is pending. Do not treat the branch as CI-green until those runs pass.
 
 Earlier successful runs apply only to their tested commits:
 
