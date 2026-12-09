@@ -1,0 +1,47 @@
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+.aws/
+.ssh/
+credentials
+credentials.*
+secrets/
+*secret*
+*credential*
+
+# Terraform state and variable files
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform/
+crash.log
+
+# Kubernetes and cloud local configuration
+kubeconfig
+kubeconfig.*
+.config/
+.aws-sam/
+
+# Local runtime and diagnostic output
+*.log
+*.log.*
+*.dump
+*.sqlite
+*.db
+*.har
+*.pcap
+*.pcapng
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
