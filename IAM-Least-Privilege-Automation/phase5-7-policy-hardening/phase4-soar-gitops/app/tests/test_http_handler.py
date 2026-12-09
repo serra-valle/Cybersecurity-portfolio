@@ -1,3 +1,4 @@
+import asyncio
 import json
 import tempfile
 import time
@@ -6,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
+import httpx
 
 from aegis_soar.config import Settings
 from aegis_soar.main import create_app
@@ -14,6 +15,33 @@ from aegis_soar.security import sign_request
 
 
 SECRET = b"aegis-integration-test-secret-32-bytes-minimum"
+
+
+class ASGISyncClient:
+    """Synchronous test adapter using HTTPX's ASGI transport."""
+
+    def __init__(self, app):
+        self.app = app
+
+    def _request(self, method, path, **kwargs):
+        async def send():
+            transport = httpx.ASGITransport(app=self.app)
+            async with httpx.AsyncClient(
+                transport=transport,
+                base_url="http://testserver",
+            ) as client:
+                return await client.request(method, path, **kwargs)
+
+        return asyncio.run(send())
+
+    def get(self, path, **kwargs):
+        return self._request("GET", path, **kwargs)
+
+    def post(self, path, **kwargs):
+        return self._request("POST", path, **kwargs)
+
+    def close(self):
+        return None
 
 
 def make_settings(secret_file, **overrides):
@@ -67,7 +95,7 @@ class HTTPHandlerTests(unittest.TestCase):
         self.secret_path.write_bytes(SECRET)
         self.settings = make_settings(self.secret_path)
         self.app = create_app(self.settings, object(), object())
-        self.client = TestClient(self.app)
+        self.client = ASGISyncClient(self.app)
 
     def tearDown(self):
         self.client.close()
